@@ -10,10 +10,10 @@ import { motion } from 'framer-motion'
 import { highlight } from './Code.jsx'
 
 const ROW_TONE = {
-  selected: 'bg-paper/[0.09] text-paper shadow-[inset_2px_0_0_#f4f3ef]',
-  new: 'bg-ok/[0.12] text-ok shadow-[inset_2px_0_0_#3ddc97]',
-  deleted: 'bg-bad/[0.1] text-bad line-through shadow-[inset_2px_0_0_#ff5d5d]',
-  changed: 'text-paper',
+  selected: 'bg-ink/[0.09] text-ink',
+  new: 'bg-ok/[0.12] text-ok',
+  deleted: 'bg-bad/[0.1] text-bad line-through',
+  changed: 'text-ink',
 }
 const RESULT_TONE = { ok: 'text-ok', warn: 'text-warn', error: 'text-bad' }
 
@@ -53,7 +53,7 @@ function buildTables(example, theCase) {
 
 function Badge({ children, part, tone }) {
   return (
-    <span data-part={part} className={`ml-1 rounded px-1 font-mono text-[9.5px] font-semibold ${tone}`}>
+    <span data-part={part} className={`ml-1 rounded px-1 font-mono text-[11px] font-semibold ${tone}`}>
       {children}
     </span>
   )
@@ -62,30 +62,30 @@ function Badge({ children, part, tone }) {
 function TableCard({ table, show }) {
   let firstNullTagged = false
   return (
-    <div className="absolute overflow-hidden rounded-lg border border-line-strong bg-ink-850" style={{ left: table.x, top: table.y }}>
+    <div className="absolute overflow-hidden rounded-lg border border-line-strong bg-surface-2" style={{ left: table.x, top: table.y }}>
       <div className="flex items-center gap-2 border-b border-line px-3 py-1.5">
         <svg viewBox="0 0 16 16" className="size-3.5 text-mute" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
           <rect x="1.5" y="2.5" width="13" height="11" rx="1.2" />
           <path d="M1.5 6h13M1.5 9.5h13M6 6v7.5" />
         </svg>
-        <span data-part={table.part} data-anchor="100,0" className="font-mono text-[13px] font-semibold text-paper">
+        <span data-part={table.part} data-anchor="100,0" className="font-mono text-[13px] font-semibold text-ink">
           {table.name}
         </span>
-        <span className="font-mono text-[10.5px] text-mute">{table.rows.length} rows</span>
+        <span className="font-mono text-[11px] text-mute">{table.rows.length} rows</span>
       </div>
       {/* Column names */}
-      <div className="flex border-b border-line bg-ink-800">
+      <div className="flex border-b border-line bg-surface-3">
         {table.columns.map((c, ci) => (
           <div
             key={c.name}
             data-col={`${table.name}.${c.name}`}
-            className={`flex items-center px-2.5 py-1 font-mono text-[12px] font-medium ${table.marks[`col:${c.name}`] ? 'text-callout' : c.isNew ? 'text-ok' : 'text-paper'}`}
+            className={`flex items-center px-2.5 py-1 font-mono text-[13px] font-medium ${table.marks[`col:${c.name}`] ? 'text-accent' : c.isNew ? 'text-ok' : 'text-ink'}`}
             style={{ width: table.widths[ci] }}
           >
             <span data-part={c.part} data-anchor="100,0">{c.name}</span>
-            {c.pk && <Badge part="primary_key" tone="bg-hot/15 text-hot">PK</Badge>}
-            {c.fk && <Badge part="foreign_key" tone="bg-callout/15 text-callout">FK</Badge>}
-            {c.index && <Badge part="index" tone="bg-[#8ab4ff]/15 text-[#8ab4ff]">IDX</Badge>}
+            {c.pk && <Badge part="primary_key" tone="bg-ink text-white">PK</Badge>}
+            {c.fk && <Badge part="foreign_key" tone="bg-accent/15 text-accent">FK</Badge>}
+            {c.index && <Badge part="index" tone="border border-accent text-accent-soft">IDX</Badge>}
             {c.isNew && <Badge tone="bg-ok/15 text-ok">NEW</Badge>}
           </div>
         ))}
@@ -93,13 +93,13 @@ function TableCard({ table, show }) {
       {/* Column types = the schema */}
       <div data-part={table.typesPart} data-anchor="60,50" className="flex border-b border-line">
         {table.columns.map((c, ci) => (
-          <div key={c.name} className="px-2.5 py-0.5 font-mono text-[10.5px] text-mute" style={{ width: table.widths[ci] }}>
+          <div key={c.name} className="px-2.5 py-0.5 font-mono text-[11px] text-mute" style={{ width: table.widths[ci] }}>
             {c.type}
           </div>
         ))}
       </div>
       {/* Rows */}
-      {table.rows.length === 0 && <div className="px-3 py-2 font-mono text-[11.5px] italic text-mute">(no rows yet)</div>}
+      {table.rows.length === 0 && <div className="px-3 py-2 font-mono text-[11px] italic text-mute">(no rows yet)</div>}
       {table.rows.map((row, ri) => {
         const tone = show ? table.marks[`row:${ri}`] : null
         const isRowPart = table.rowPart?.index === ri
@@ -108,7 +108,7 @@ function TableCard({ table, show }) {
             key={ri}
             data-part={isRowPart ? table.rowPart.part : undefined}
             data-anchor={isRowPart ? '0,50' : undefined}
-            className={`flex border-b border-line/60 transition-colors duration-200 last:border-b-0 ${tone ? ROW_TONE[tone] : 'text-soft'}`}
+            className={`flex border-b border-line/60 transition-colors duration-200 last:border-b-0 ${tone ? ROW_TONE[tone] : 'text-ink-2'}`}
           >
             {row.map((value, ci) => {
               const col = table.columns[ci].name
@@ -121,7 +121,7 @@ function TableCard({ table, show }) {
                   key={ci}
                   data-part={tagNull ? 'null_value' : undefined}
                   data-anchor="100,0"
-                  className={`truncate px-2.5 py-1 font-mono text-[12px] ${isNull ? 'italic text-mute' : ''} ${changed ? 'bg-warn/20 text-warn' : ''} ${
+                  className={`truncate px-2.5 py-1 font-mono text-[13px] ${isNull ? 'italic text-mute' : ''} ${changed ? 'bg-warn/20 text-warn' : ''} ${
                     show && table.marks[`col:${col}`] && tone ? 'font-semibold' : ''
                   }`}
                   style={{ width: table.widths[ci] }}
@@ -202,11 +202,11 @@ export default function TableQuery({ example, variant, mini }) {
         <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,1 L9,5 L0,9 z" fill="#f4f3ef" />
+              <path d="M0,1 L9,5 L0,9 z" fill="#14213d" />
             </marker>
           </defs>
           {lines.map((l) => (
-            <path key={l.from} d={l.d} fill="none" stroke="#f4f3ef" strokeWidth="1.4" markerEnd={`url(#${markerId})`} />
+            <path key={l.from} d={l.d} fill="none" stroke="#14213d" strokeWidth="1.4" markerEnd={`url(#${markerId})`} />
           ))}
         </svg>
       )}
@@ -215,7 +215,7 @@ export default function TableQuery({ example, variant, mini }) {
           key={l.from}
           data-part={l.part}
           data-anchor="100,0"
-          className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-line-strong bg-ink-900 px-1.5 py-px font-mono text-[11px] text-paper"
+          className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-line-strong bg-surface px-1.5 py-px font-mono text-[11px] text-ink"
           style={{ left: l.at[0], top: l.at[1] }}
         >
           {l.label}
@@ -223,7 +223,7 @@ export default function TableQuery({ example, variant, mini }) {
       ))}
 
       {/* Query panel */}
-      <div className="absolute rounded-lg border border-line bg-ink-950/90" style={codeStyle}>
+      <div className="absolute rounded-lg border border-line bg-ground/90" style={codeStyle}>
         <div className="flex items-center justify-between border-b border-line px-3 py-1.5">
           <span className="truncate font-mono text-[11px] text-mute">{code.title}</span>
           {!mini && (
@@ -231,7 +231,7 @@ export default function TableQuery({ example, variant, mini }) {
               type="button"
               onClick={() => setRunning(true)}
               disabled={running}
-              className="inline-flex items-center gap-1.5 rounded bg-paper px-2.5 py-0.5 text-[12px] font-semibold text-ink-950 hover:bg-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded bg-ink px-2.5 py-0.5 text-[13px] font-semibold text-ground hover:bg-ink-2 disabled:opacity-50"
             >
               <svg viewBox="0 0 12 12" className="size-2.5" fill="currentColor" aria-hidden="true"><path d="M3 2l7 4-7 4z" /></svg>
               {example.runLabel ?? 'Run'}
@@ -242,7 +242,7 @@ export default function TableQuery({ example, variant, mini }) {
           <pre
             data-part={code.part}
             data-anchor="0,0"
-            className="whitespace-pre font-mono text-[12.5px] leading-[1.55] text-paper"
+            className="whitespace-pre font-mono text-[13px] leading-[1.55] text-ink"
             dangerouslySetInnerHTML={{ __html: markedCode(query, code.lang, code.marks) }}
           />
         </div>
@@ -255,7 +255,7 @@ export default function TableQuery({ example, variant, mini }) {
                   key={chip.part}
                   data-part={chip.part}
                   data-anchor="100,0"
-                  className={`rounded-md border px-2 py-0.5 text-[11.5px] ${on ? 'border-callout bg-callout/10 text-callout' : 'border-line text-mute'}`}
+                  className={`rounded-md border px-2 py-0.5 text-[11px] ${on ? 'border-accent bg-accent/10 text-accent' : 'border-line text-mute'}`}
                 >
                   {chip.label} <span className="font-mono">{chip.code}</span>
                 </span>
@@ -267,11 +267,11 @@ export default function TableQuery({ example, variant, mini }) {
           {running ? (
             <div className="h-[18px] pt-2">
               <div className="h-0.5 overflow-hidden rounded bg-line">
-                <motion.div className="h-full bg-callout" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 0.6, ease: 'linear' }} />
+                <motion.div className="h-full bg-accent" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 0.6, ease: 'linear' }} />
               </div>
             </div>
           ) : (
-            <p data-part="result" data-anchor="0,50" className={`font-mono text-[11.5px] ${RESULT_TONE[theCase.tone] ?? 'text-soft'}`}>
+            <p data-part="result" data-anchor="0,50" className={`font-mono text-[11px] ${RESULT_TONE[theCase.tone] ?? 'text-ink-2'}`}>
               {theCase.result ?? ' '}
             </p>
           )}

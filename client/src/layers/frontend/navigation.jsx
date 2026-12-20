@@ -17,23 +17,23 @@ export function Navbar({ links, current, onNavigate, onCta }) {
       }}
       aria-current={l === current ? 'page' : undefined}
       data-part={l === current ? 'active_link' : undefined}
-      className={`rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors ${block ? 'block' : ''} ${l === current ? 'bg-white/[0.06] text-paper' : 'text-mute hover:text-paper'}`}
+      className={`rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${block ? 'block' : ''} ${l === current ? 'bg-ink/[0.06] text-ink' : 'text-mute hover:text-ink'}`}
     >
       {l}
     </a>
   )
   return (
-    <header data-board="navbar" className="relative border-b border-line bg-ink-900">
+    <header data-board="navbar" className="relative border-b border-line bg-surface">
       <nav aria-label="Main" className="flex h-14 items-center justify-between gap-3 px-4">
-        <a href="#" onClick={(e) => e.preventDefault()} data-part="logo" className="flex items-center gap-2 text-[15px] font-semibold text-paper">
-          <span className="size-3.5 rotate-45 rounded-[3px] bg-paper" aria-hidden="true" />
+        <a href="#" onClick={(e) => e.preventDefault()} data-part="logo" className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+          <span className="size-3.5 rotate-45 rounded-[3px] bg-ink" aria-hidden="true" />
           Shopco
         </a>
         <div data-part="nav_links" className="hidden items-center gap-1 @3xl:flex">
           {links.map((l) => link(l))}
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" data-part="cta" onClick={onCta} className="hidden rounded-md bg-hot px-3 py-1.5 text-[13px] font-semibold text-ink-950 hover:bg-[#ffdd66] @sm:block">
+          <button type="button" data-part="cta" onClick={onCta} className="hidden rounded-md bg-shop px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-shop-hover @sm:block">
             Upgrade
           </button>
           <button
@@ -42,7 +42,7 @@ export function Navbar({ links, current, onNavigate, onCta }) {
             aria-label="Menu"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="grid size-9 place-items-center rounded-md text-soft hover:bg-white/5 hover:text-paper @3xl:hidden"
+            className="grid size-9 place-items-center rounded-md text-ink-2 hover:bg-ink/5 hover:text-ink @3xl:hidden"
           >
             <svg viewBox="0 0 20 20" className="size-5" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               {open ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
@@ -51,7 +51,7 @@ export function Navbar({ links, current, onNavigate, onCta }) {
         </div>
       </nav>
       {open && (
-        <div data-part="nav_links" className="border-t border-line bg-ink-850 p-2 @3xl:hidden">
+        <div data-part="nav_links" className="border-t border-line bg-surface-2 p-2 @3xl:hidden">
           {links.map((l) => link(l, true))}
         </div>
       )}
@@ -75,11 +75,11 @@ export function Sidebar({ items, current, onNavigate, badges }) {
       <aside
         data-part="sidebar"
         aria-label="App navigation"
-        className="sticky top-0 flex h-full min-h-[560px] flex-col border-r border-line bg-ink-900 p-2 transition-[width] duration-200"
+        className="sticky top-0 flex h-full min-h-[560px] flex-col border-r border-line bg-surface p-2 transition-[width] duration-200"
         style={{ width: collapsed ? 56 : 196 }}
       >
         {!collapsed && (
-          <p data-part="section_heading" className="mb-1 mt-2 self-start px-2.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">
+          <p data-part="section_heading" className="mb-1 mt-2 self-start px-2.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink-2">
             Store
           </p>
         )}
@@ -97,7 +97,7 @@ export function Sidebar({ items, current, onNavigate, badges }) {
                   onNavigate(item)
                 }}
                 data-part={on ? 'active_item' : 'nav_item'}
-                className={`relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13.5px] transition-colors ${on ? 'bg-white/[0.08] text-paper' : 'text-mute hover:bg-white/[0.04] hover:text-paper'}`}
+                className={`relative flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] transition-colors ${on ? 'bg-ink/[0.08] text-ink' : 'text-mute hover:bg-ink/[0.04] hover:text-ink'}`}
               >
                 <svg viewBox="0 0 16 16" className="size-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
                   <path d={ICONS[item]} />
@@ -105,9 +105,9 @@ export function Sidebar({ items, current, onNavigate, badges }) {
                 {!collapsed && <span className="truncate">{item}</span>}
                 {badges[item] > 0 &&
                   (collapsed ? (
-                    <span data-part="badge" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-hot" aria-label={`${badges[item]} new`} />
+                    <span data-part="badge" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-shop" aria-label={`${badges[item]} new`} />
                   ) : (
-                    <span data-part="badge" className="ml-auto rounded-full bg-hot px-1.5 font-mono text-[11px] font-semibold text-ink-950">
+                    <span data-part="badge" className="ml-auto rounded-full bg-shop px-1.5 font-mono text-[11px] font-semibold text-white">
                       {badges[item]}
                     </span>
                   ))}
@@ -120,7 +120,7 @@ export function Sidebar({ items, current, onNavigate, badges }) {
           data-part="collapse_button"
           onClick={() => setCollapsed((c) => !c)}
           aria-expanded={!collapsed}
-          className="mt-auto flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] text-mute hover:bg-white/[0.04] hover:text-paper"
+          className="mt-auto flex h-9 items-center gap-3 rounded-md px-2.5 text-[13px] text-mute hover:bg-ink/[0.04] hover:text-ink"
         >
           <svg viewBox="0 0 16 16" className={`size-[18px] shrink-0 transition-transform ${collapsed ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
             <path d="M10 4L6 8l4 4" />
@@ -171,16 +171,16 @@ export function Tabs({ tabs, value, onChange, children }) {
               tabIndex={selected ? 0 : -1}
               data-part={selected ? 'active_tab' : 'tab'}
               onClick={() => !t.disabled && onChange(t.id)}
-              className={`h-10 shrink-0 px-4 text-[14px] font-medium outline-none transition-colors focus-visible:bg-white/5 ${
-                t.disabled ? 'cursor-not-allowed text-line-strong' : selected ? 'text-paper' : 'text-mute hover:text-paper'
+              className={`h-10 shrink-0 px-4 text-[15px] font-medium outline-none transition-colors focus-visible:bg-ink/5 ${
+                t.disabled ? 'cursor-not-allowed text-line-strong' : selected ? 'text-ink' : 'text-mute hover:text-ink'
               }`}
             >
               {t.label}
-              {typeof t.count === 'number' && <span className="ml-1.5 font-mono text-[11.5px] text-mute">{t.count}</span>}
+              {typeof t.count === 'number' && <span className="ml-1.5 font-mono text-[11px] text-mute">{t.count}</span>}
             </button>
           )
         })}
-        <span data-part="indicator" className="absolute bottom-0 h-0.5 rounded bg-paper transition-[left,width] duration-200 ease-out" style={bar} />
+        <span data-part="indicator" className="absolute bottom-0 h-0.5 rounded bg-ink transition-[left,width] duration-200 ease-out" style={bar} />
       </div>
       <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${value}`} data-part="panel" className="pt-5">
         {children}
@@ -211,7 +211,7 @@ export function Pagination({ page, pages, total, perPage, onChange }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(target)}
-      className="grid size-9 place-items-center rounded-md border border-line-strong text-soft transition-colors hover:border-mute hover:text-paper disabled:cursor-not-allowed disabled:opacity-30"
+      className="grid size-9 place-items-center rounded-md border border-line-strong text-ink-2 transition-colors hover:border-mute hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
     >
       <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
         <path d={d} />
@@ -220,8 +220,8 @@ export function Pagination({ page, pages, total, perPage, onChange }) {
   )
   return (
     <div data-board="pagination" className="mt-5 flex flex-wrap items-center justify-between gap-3">
-      <p data-part="summary" className="text-[13px] text-soft">
-        Showing <span className="font-mono text-paper">{from}–{to}</span> of <span className="font-mono text-paper">{total}</span>
+      <p data-part="summary" className="text-[13px] text-ink-2">
+        Showing <span className="font-mono text-ink">{from}–{to}</span> of <span className="font-mono text-ink">{total}</span>
       </p>
       <nav aria-label="Pagination" className="flex items-center gap-1">
         {arrow('Previous page', 'previous', page === 1, page - 1, 'M10 4L6 8l4 4')}
@@ -237,7 +237,7 @@ export function Pagination({ page, pages, total, perPage, onChange }) {
               aria-current={p === page ? 'page' : undefined}
               data-part={p === page ? 'current_page' : 'page_number'}
               onClick={() => onChange(p)}
-              className={`grid h-9 min-w-9 place-items-center rounded-md px-2 font-mono text-[13px] transition-colors ${p === page ? 'bg-paper font-semibold text-ink-950' : 'text-soft hover:bg-white/5 hover:text-paper'}`}
+              className={`grid h-9 min-w-9 place-items-center rounded-md px-2 font-mono text-[13px] transition-colors ${p === page ? 'bg-ink font-semibold text-ground' : 'text-ink-2 hover:bg-ink/5 hover:text-ink'}`}
             >
               {p}
             </button>

@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import Code from './Code.jsx'
 
-const METHOD_COLOR = { GET: 'text-ok border-ok/50', POST: 'text-hot border-hot/50', PUT: 'text-[#8ab4ff] border-[#8ab4ff]/50', PATCH: 'text-[#8ab4ff] border-[#8ab4ff]/50', DELETE: 'text-bad border-bad/50' }
+const METHOD_COLOR = { GET: 'text-ok border-ok/50', POST: 'text-ink border-ink', PUT: 'text-ink-2 border-ink-2', PATCH: 'text-ink-2 border-ink-2', DELETE: 'text-bad border-bad/50' }
 
 const statusTone = (s) => (s < 300 ? 'bg-ok/15 text-ok border-ok/40' : s < 500 ? 'bg-warn/15 text-warn border-warn/40' : 'bg-bad/15 text-bad border-bad/40')
 
@@ -27,16 +27,16 @@ function headerPart(name, used) {
 
 function HeaderRows({ headers }) {
   const used = new Set()
-  if (!headers.length) return <p className="text-[12px] italic text-mute">no headers</p>
+  if (!headers.length) return <p className="text-[13px] italic text-mute">no headers</p>
   return (
-    <ul className="space-y-1 font-mono text-[12px]">
+    <ul className="space-y-1 font-mono text-[13px]">
       {headers.map(([name, value]) => {
         const part = headerPart(name, used)
         if (part) used.add(part)
         return (
           <li key={name} className="flex min-w-0 gap-2">
             <span className="shrink-0 text-mute">{name}:</span>
-            <span data-part={part} data-anchor={part ? '0,50' : undefined} className="truncate text-paper">
+            <span data-part={part} data-anchor={part ? '0,50' : undefined} className="truncate text-ink">
               {value}
             </span>
           </li>
@@ -50,7 +50,7 @@ function Section({ title, children, aside }) {
   return (
     <div className="border-t border-line px-3.5 py-2.5 first:border-t-0">
       <div className="mb-1.5 flex items-center justify-between">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-mute">{title}</p>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink-2">{title}</p>
         {aside}
       </div>
       {children}
@@ -78,7 +78,7 @@ export default function ApiPanel({ example, variant, mini }) {
   const pieces = req.path.split(/(\{\w+\})/).filter(Boolean)
   const query = Object.entries(req.query ?? {})
   const queryText = query.map(([k, v]) => `${k}=${v}`).join('&')
-  const methodTone = METHOD_COLOR[req.method] ?? 'text-paper border-line-strong'
+  const methodTone = METHOD_COLOR[req.method] ?? 'text-ink border-line-strong'
 
   return (
     <div className="flex h-full w-full flex-col gap-3 p-4 text-[13px]">
@@ -87,22 +87,22 @@ export default function ApiPanel({ example, variant, mini }) {
         <span data-part="method" data-anchor="100,0" className={`rounded-md border px-2.5 py-1.5 font-mono text-[13px] font-semibold ${methodTone}`}>
           {req.method}
         </span>
-        <div data-part="url" data-anchor="0,0" className="flex min-w-0 flex-1 items-center overflow-hidden rounded-md border border-line-strong bg-ink-950 px-3 py-1.5 font-mono text-[13px]">
+        <div data-part="url" data-anchor="0,0" className="flex min-w-0 flex-1 items-center overflow-hidden rounded-md border border-line-strong bg-ground px-3 py-1.5 font-mono text-[13px]">
           <span data-part="base_url" className="shrink-0 text-mute">{req.base}</span>
-          <span data-part="endpoint" data-anchor="12,100" className="shrink-0 text-paper">
+          <span data-part="endpoint" data-anchor="12,100" className="shrink-0 text-ink">
             {pieces.map((piece, i) => {
               const m = piece.match(/^\{(\w+)\}$/)
               if (!m) return <span key={i}>{piece}</span>
               const value = req.params?.[m[1]]
               return value ? (
-                <span key={i} data-part="path_param" data-anchor="50,0" className="rounded bg-callout/15 px-0.5 text-callout-soft">
+                <span key={i} data-part="path_param" data-anchor="50,0" className="rounded bg-accent/15 px-0.5 text-accent-soft">
                   {value}
                 </span>
               ) : null
             })}
           </span>
           {queryText && (
-            <span data-part="query_param" className="truncate text-[#8ab4ff]">
+            <span data-part="query_param" className="truncate font-medium text-accent-soft">
               ?{queryText}
             </span>
           )}
@@ -113,7 +113,7 @@ export default function ApiPanel({ example, variant, mini }) {
           data-anchor="100,0"
           onClick={send}
           disabled={phase === 'sending'}
-          className="rounded-md bg-paper px-4 py-1.5 text-[13px] font-semibold text-ink-950 transition-transform hover:bg-white active:scale-95 disabled:opacity-60"
+          className="rounded-md bg-ink px-4 py-1.5 text-[13px] font-semibold text-ground transition-transform hover:bg-ink-2 active:scale-95 disabled:opacity-60"
         >
           {phase === 'sending' ? 'Sending…' : 'Send'}
         </button>
@@ -121,32 +121,32 @@ export default function ApiPanel({ example, variant, mini }) {
 
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
         {/* Request */}
-        <div className="flex min-h-0 flex-col rounded-lg border border-line bg-ink-850">
-          <p className="border-b border-line px-3.5 py-2 text-[12.5px] font-semibold text-paper">Request</p>
+        <div className="flex min-h-0 flex-col rounded-lg border border-line bg-surface-2">
+          <p className="border-b border-line px-3.5 py-2 text-[13px] font-semibold text-ink">Request</p>
           <Section title="Headers">
             <HeaderRows headers={req.headers ?? []} />
           </Section>
           <Section title="Body">
             {req.body ? (
-              <div data-part="request_body" data-anchor="0,0" className="rounded border border-line bg-ink-950 px-2.5 py-1.5">
-                <Code text={JSON.stringify(req.body, null, 2)} className="text-[12px]" />
+              <div data-part="request_body" data-anchor="0,0" className="rounded border border-line bg-ground px-2.5 py-1.5">
+                <Code text={JSON.stringify(req.body, null, 2)} className="text-[13px]" />
               </div>
             ) : (
-              <p className="text-[12px] italic text-mute">No body: {req.method} requests usually do not send one.</p>
+              <p className="text-[13px] italic text-mute">No body: {req.method} requests usually do not send one.</p>
             )}
           </Section>
         </div>
 
         {/* Response */}
-        <div className="relative flex min-h-0 flex-col rounded-lg border border-line bg-ink-850">
+        <div className="relative flex min-h-0 flex-col rounded-lg border border-line bg-surface-2">
           <div className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-1.5">
-            <p className="text-[12.5px] font-semibold text-paper">Response</p>
+            <p className="text-[13px] font-semibold text-ink">Response</p>
             {phase === 'done' && (
               <div className="flex items-center gap-2">
-                <span data-part="status_code" data-anchor="0,0" className={`rounded border px-1.5 py-0.5 font-mono text-[12px] font-semibold ${statusTone(res.status)}`}>
+                <span data-part="status_code" data-anchor="0,0" className={`rounded border px-1.5 py-0.5 font-mono text-[13px] font-semibold ${statusTone(res.status)}`}>
                   {res.status} {res.text}
                 </span>
-                <span data-part="response_time" data-anchor="100,0" className="font-mono text-[12px] text-mute">
+                <span data-part="response_time" data-anchor="100,0" className="font-mono text-[13px] text-mute">
                   {res.ms} ms
                 </span>
               </div>
@@ -156,10 +156,10 @@ export default function ApiPanel({ example, variant, mini }) {
           {phase === 'sending' ? (
             <div className="grid flex-1 place-items-center p-6">
               <div className="w-full max-w-[220px]">
-                <p className="mb-2 text-center font-mono text-[12px] text-mute">waiting for the server…</p>
+                <p className="mb-2 text-center font-mono text-[13px] text-mute">waiting for the server…</p>
                 <div className="h-1 overflow-hidden rounded-full bg-line">
                   <motion.div
-                    className="h-full bg-callout"
+                    className="h-full bg-accent"
                     initial={{ width: '0%' }}
                     animate={{ width: '100%' }}
                     transition={{ duration: Math.min(Math.max(res.ms, 250), 1200) / 1000, ease: 'linear' }}
@@ -176,18 +176,18 @@ export default function ApiPanel({ example, variant, mini }) {
                 title="Body"
                 aside={
                   res.body ? (
-                    <span data-part="json" data-anchor="100,0" className="rounded border border-line-strong px-1.5 font-mono text-[10.5px] text-soft">
+                    <span data-part="json" data-anchor="100,0" className="rounded border border-line-strong px-1.5 font-mono text-[11px] text-ink-2">
                       JSON
                     </span>
                   ) : null
                 }
               >
                 {res.body ? (
-                  <div data-part="response_body" data-anchor="100,0" className="rounded border border-line bg-ink-950 px-2.5 py-1.5">
-                    <Code text={JSON.stringify(res.body, null, 2)} className="text-[12px]" />
+                  <div data-part="response_body" data-anchor="100,0" className="rounded border border-line bg-ground px-2.5 py-1.5">
+                    <Code text={JSON.stringify(res.body, null, 2)} className="text-[13px]" />
                   </div>
                 ) : (
-                  <p className="text-[12px] italic text-mute">No body ({res.status} means “done, nothing to send back”).</p>
+                  <p className="text-[13px] italic text-mute">No body ({res.status} means “done, nothing to send back”).</p>
                 )}
               </Section>
             </motion.div>

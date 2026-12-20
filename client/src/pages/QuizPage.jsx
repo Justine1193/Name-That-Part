@@ -28,32 +28,31 @@ function QuizMenu() {
   const { quiz } = useProgress()
   const [board, setBoard] = useState('slider')
 
-  const card = 'flex flex-col rounded-xl border border-line bg-ink-900/80 p-5 transition-colors hover:border-line-strong hover:bg-ink-850'
+  const card = 'flex flex-col rounded-xl border-2 border-ink bg-surface p-5 transition-colors hover:bg-surface-2'
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-semibold tracking-tight text-paper sm:text-4xl">Quiz</h1>
-      <p className="mt-2 max-w-2xl text-[15px] text-soft">
+      <h1 className="text-[40px] font-extrabold leading-none tracking-[-0.02em] text-ink">Quiz</h1>
+      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-2">
         Questions are built from the boards: match terms to definitions, and spot the precise instruction. Missed one? Open its layer and hover to find it.
       </p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <Link to="/quiz?mode=mixed" className={card}>
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-hot">Recommended</span>
-          <span className="mt-2 text-xl font-semibold text-paper">Mixed quiz</span>
-          <span className="mt-1 text-[14px] text-mute">10 questions from every category.</span>
-          {quiz.mixed && <span className="mt-4 font-mono text-[12px] text-soft">{scoreText(quiz.mixed)}</span>}
+          <span className="text-[20px] font-extrabold text-ink">Mixed quiz</span>
+          <span className="mt-1 text-[15px] text-ink-2">10 questions from every layer. A good place to start.</span>
+          {quiz.mixed && <span className="mt-4 font-mono text-[13px] text-ink-2">{scoreText(quiz.mixed)}</span>}
         </Link>
         <div className={card}>
-          <label htmlFor="quiz-board" className="text-xl font-semibold text-paper">
+          <label htmlFor="quiz-board" className="text-[20px] font-extrabold text-ink">
             One board
           </label>
-          <span className="mt-1 text-[14px] text-mute">Every part of a single board.</span>
+          <span className="mt-1 text-[15px] text-ink-2">Every part of a single component.</span>
           <div className="mt-4 flex gap-2">
             <select
               id="quiz-board"
               value={board}
               onChange={(e) => setBoard(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-lg border border-line-strong bg-ink-950 px-2 text-[14px] text-paper"
+              className="h-11 min-w-0 flex-1 rounded-lg border-2 border-line-strong bg-surface px-2 text-[15px] text-ink focus:border-ink"
             >
               {boards.data?.map((b) => (
                 <option key={b.slug} value={b.slug}>
@@ -61,20 +60,20 @@ function QuizMenu() {
                 </option>
               ))}
             </select>
-            <Link to={`/quiz?board=${board}`} className="grid place-items-center rounded-lg bg-paper px-4 text-[14px] font-semibold text-ink-950">
+            <Link to={`/quiz?board=${board}`} className="grid place-items-center rounded-lg bg-ink px-5 text-[15px] font-extrabold text-surface hover:bg-ink-2">
               Start
             </Link>
           </div>
         </div>
       </div>
 
-      <h2 className="mt-10 text-lg font-semibold text-paper">By category</h2>
+      <h2 className="mt-10 text-[20px] font-extrabold text-ink">By layer</h2>
       {categories.error && <ErrorBlock error={categories.error} onRetry={categories.reload} />}
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {categories.data?.map((c) => (
-          <Link key={c.slug} to={`/quiz?category=${c.slug}`} className="rounded-xl border border-line bg-ink-900/80 p-4 hover:border-line-strong hover:bg-ink-850">
-            <p className="font-semibold text-paper">{c.name}</p>
-            <p className="mt-1 font-mono text-[12px] text-mute">{scoreText(quiz[`category:${c.slug}`]) ?? `${c.boardCount} boards`}</p>
+          <Link key={c.slug} to={`/quiz?category=${c.slug}`} className="rounded-xl border-2 border-ink bg-surface p-4 hover:bg-surface-2">
+            <p className="text-[16px] font-extrabold text-ink">{c.name}</p>
+            <p className="mt-1 text-[15px] text-ink-2">{scoreText(quiz[`category:${c.slug}`]) ?? `${c.boardCount} boards`}</p>
           </Link>
         ))}
       </div>
@@ -101,34 +100,34 @@ function Question({ q, index, total, onAnswer }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between font-mono text-[12px] text-mute">
-        <span className="uppercase tracking-[0.14em] text-hot">{KIND_LABEL[q.kind]}</span>
-        <span>
+      <div className="flex items-center justify-between text-[15px] font-semibold text-ink-2">
+        <span>{KIND_LABEL[q.kind]}</span>
+        <span className="font-mono">
           {index + 1} / {total}
         </span>
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className="h-full bg-hot transition-[width] duration-300" style={{ width: `${(index / total) * 100}%` }} />
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${(index / total) * 100}%` }} />
       </div>
-      <h2 className="mt-6 text-xl font-semibold leading-snug text-paper sm:text-2xl">{q.prompt}</h2>
-      <p className="mt-1 font-mono text-[12px] text-mute">from the {q.board.title} board</p>
+      <h2 className="mt-6 text-[24px] font-extrabold leading-snug tracking-[-0.01em] text-ink">{q.prompt}</h2>
+      <p className="mt-1.5 text-[15px] text-ink-2">From the {q.board.title}</p>
 
       <ol className="mt-6 grid gap-2">
         {q.choices.map((choice, i) => {
           const isAnswer = i === q.answerIndex
-          const state = !answered ? '' : isAnswer ? 'border-ok bg-ok/10 text-paper' : i === picked ? 'border-bad bg-bad/10 text-paper' : 'opacity-50'
+          const state = !answered ? '' : isAnswer ? 'border-ok bg-[#e7f4ec] text-ink' : i === picked ? 'border-bad bg-[#fdecea] text-ink' : 'opacity-50'
           return (
             <li key={i}>
               <button
                 type="button"
                 disabled={answered}
                 onClick={() => setPicked(i)}
-                className={`flex w-full items-start gap-3 rounded-xl border border-line-strong bg-ink-900 px-4 py-3 text-left text-[15px] leading-snug text-soft transition-colors enabled:hover:border-mute enabled:hover:text-paper ${state}`}
+                className={`flex w-full items-start gap-3 rounded-xl border-2 border-line-strong bg-surface px-4 py-3 text-left text-[16px] leading-snug text-ink transition-colors enabled:hover:border-ink ${state}`}
               >
-                <span className="mt-px font-mono text-[12px] text-mute">{i + 1}</span>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink font-mono text-[13px] font-medium">{i + 1}</span>
                 <span className="flex-1">{choice}</span>
-                {answered && isAnswer && <span className="font-mono text-[12px] text-ok">correct</span>}
-                {answered && i === picked && !isAnswer && <span className="font-mono text-[12px] text-bad">your answer</span>}
+                {answered && isAnswer && <span className="text-[13px] font-extrabold text-ok">Correct</span>}
+                {answered && i === picked && !isAnswer && <span className="text-[13px] font-extrabold text-bad">Your answer</span>}
               </button>
             </li>
           )
@@ -136,23 +135,23 @@ function Question({ q, index, total, onAnswer }) {
       </ol>
 
       {answered && (
-        <div className="mt-6 rounded-xl bg-card p-4 text-card-ink" role="status">
-          <p className="font-semibold">{correct ? 'Correct!' : 'Not quite.'}</p>
-          <p className="mt-1 text-[14px] text-card-ink/85">
+        <div className="mt-6 rounded-xl border-2 border-ink bg-surface p-5 text-ink" role="status">
+          <p className="text-[20px] font-extrabold">{correct ? 'Correct!' : 'Not quite.'}</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-2">
             <strong>{q.term}</strong>: {q.explanation}
           </p>
-          <div className="mt-3 flex items-start gap-2 rounded-lg bg-card-ink px-3 py-2">
-            <p className="flex-1 text-[13px] leading-relaxed text-paper">
-              <span className="mr-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-hot">Tell your agent:</span>
+          <div className="mt-4 flex items-start gap-3 rounded-lg bg-card px-4 py-3">
+            <p className="flex-1 text-[15px] leading-relaxed text-ink">
+              <span className="mr-1 font-extrabold">Tell your agent:</span>
               {q.tellYourAgent}
             </p>
-            <CopyButton text={q.tellYourAgent} className="text-hot hover:bg-white/10" />
+            <CopyButton text={q.tellYourAgent} className="shrink-0 border-2 border-ink bg-surface text-ink hover:bg-ink hover:text-surface" />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <Link to={layerLink(q.board)} className="text-[14px] font-medium text-card-ink underline-offset-2 hover:underline">
+            <Link to={layerLink(q.board)} className="text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-accent-soft">
               See it in the app
             </Link>
-            <button type="button" autoFocus onClick={() => onAnswer(correct)} className="rounded-lg bg-card-ink px-4 py-2 text-[14px] font-semibold text-card">
+            <button type="button" autoFocus onClick={() => onAnswer(correct)} className="rounded-lg bg-ink px-5 py-2.5 text-[15px] font-extrabold text-surface hover:bg-ink-2">
               {index + 1 === total ? 'See results' : 'Next question'}
             </button>
           </div>
@@ -182,14 +181,14 @@ function QuizRun({ board, category, mode }) {
     if (done) progress.saveQuiz(id, score, questions.length)
   }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const title = data?.board?.title ?? (category ? `${category.toUpperCase()} quiz` : 'Mixed quiz')
+  const title = data?.board?.title ? `${data.board.title} quiz` : category ? `${category === 'ui' ? 'Frontend' : category.charAt(0).toUpperCase() + category.slice(1)} quiz` : 'Mixed quiz'
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <Link to="/quiz" className="font-mono text-[12px] text-mute hover:text-paper">
+      <Link to="/quiz" className="text-[15px] font-semibold text-ink-2 hover:text-ink">
         ← All quizzes
       </Link>
-      <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.14em] text-mute">{mode === 'mixed' ? 'Mixed' : title}</p>
+      <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
       <div className="mt-4">
         {error && <ErrorBlock error={error} onRetry={reload} />}
         {loading && !data && <LoadingBlock label="Building your quiz…" />}
@@ -206,32 +205,34 @@ function QuizRun({ board, category, mode }) {
           />
         )}
         {done && (
-          <div className="rounded-2xl border border-line bg-ink-900/80 p-6 sm:p-8">
-            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-hot">Result</p>
-            <p className="mt-2 text-4xl font-semibold text-paper">
+          <div className="rounded-xl border-2 border-ink bg-surface p-6 sm:p-8">
+            <h2 className="text-[20px] font-extrabold text-ink">Your score</h2>
+            <p className="mt-2 font-mono text-[40px] font-medium leading-none text-ink">
               {score} <span className="text-mute">/ {questions.length}</span>
             </p>
-            <p className="mt-2 text-soft">{score === questions.length ? 'Perfect. You know these parts by name.' : score >= questions.length * 0.7 ? 'Nice work. Review the ones you missed below.' : 'Good start. The boards below will help.'}</p>
+            <p className="mt-2 text-ink-2">{score === questions.length ? 'Perfect. You know these parts by name.' : score >= questions.length * 0.7 ? 'Nice work. Review the ones you missed below.' : 'Good start. The boards below will help.'}</p>
             <ul className="mt-6 divide-y divide-line border-y border-line">
               {questions.map((q, i) => (
-                <li key={q.id + i} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
+                <li key={q.id + i} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
                   <span className="flex items-center gap-2">
-                    <span className={results[i] ? 'text-ok' : 'text-bad'} aria-label={results[i] ? 'correct' : 'wrong'}>
-                      {results[i] ? '✓' : '✕'}
+                    <span className={results[i] ? 'text-ok' : 'text-bad'} role="img" aria-label={results[i] ? 'correct' : 'wrong'}>
+                      <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {results[i] ? <path d="M3 8.5l3 3 7-7" /> : <path d="M4 4l8 8M12 4l-8 8" />}
+                      </svg>
                     </span>
-                    <span className="text-paper">{q.term}</span>
+                    <span className="text-ink">{q.term}</span>
                   </span>
-                  <Link to={layerLink(q.board)} className="font-mono text-[12px] text-mute hover:text-paper">
+                  <Link to={layerLink(q.board)} className="text-[15px] font-semibold text-ink-2 hover:text-ink">
                     {q.board.title} →
                   </Link>
                 </li>
               ))}
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" onClick={() => setRound((r) => r + 1)} className="rounded-lg bg-hot px-4 py-2 font-semibold text-ink-950">
+              <button type="button" onClick={() => setRound((r) => r + 1)} className="rounded-lg bg-ink px-5 py-2.5 font-extrabold text-surface hover:bg-ink-2">
                 New questions
               </button>
-              <Link to="/quiz" className="rounded-lg border border-line-strong px-4 py-2 text-paper">
+              <Link to="/quiz" className="rounded-lg border-2 border-ink px-5 py-2.5 font-extrabold text-ink hover:bg-surface-2">
                 Other quizzes
               </Link>
             </div>

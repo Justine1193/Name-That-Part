@@ -1,0 +1,722 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T09:36:45.740Z",
+  "title": "Design System: Name That Part",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Enamel White",
+        "canonical": "#f2f4f6",
+        "tonalRamp": [
+          "#49494a",
+          "#797a7b",
+          "#a9abac",
+          "#d5d7d8",
+          "#f2f4f6",
+          "#f7f8f9",
+          "#fafbfc",
+          "#fdfefe"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b3b3b3",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Inset",
+        "canonical": "#f7f8fa",
+        "tonalRamp": [
+          "#4a4a4b",
+          "#7c7c7d",
+          "#adaeaf",
+          "#d9dadc",
+          "#f7f8fa",
+          "#fafafc",
+          "#fcfdfd",
+          "#fefefe"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Chip Grey",
+        "canonical": "#eceff3",
+        "tonalRamp": [
+          "#474849",
+          "#76787a",
+          "#a5a7aa",
+          "#d0d2d6",
+          "#eceff3",
+          "#f3f5f7",
+          "#f8f9fb",
+          "#fdfdfe"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Skeleton Fill",
+        "canonical": "#dfe3e9",
+        "tonalRamp": [
+          "#434446",
+          "#707275",
+          "#9c9fa3",
+          "#c4c8cd",
+          "#dfe3e9",
+          "#eaedf1",
+          "#f4f5f7",
+          "#fbfcfc"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dae1",
+        "tonalRamp": [
+          "#404144",
+          "#6b6d71",
+          "#95999e",
+          "#bbc0c6",
+          "#d5dae1",
+          "#e4e7ec",
+          "#f0f2f5",
+          "#fafbfb"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#b9c1cc",
+        "tonalRamp": [
+          "#383a3d",
+          "#5d6166",
+          "#82878f",
+          "#a3aab4",
+          "#b9c1cc",
+          "#d2d7de",
+          "#e7e9ed",
+          "#f7f8f9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Navy Ink",
+        "canonical": "#14213d",
+        "tonalRamp": [
+          "#060a12",
+          "#0a111f",
+          "#0e172b",
+          "#121d36",
+          "#14213d",
+          "#666f81",
+          "#adb1bb",
+          "#e3e4e8"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#3b4a66",
+        "tonalRamp": [
+          "#12161f",
+          "#1e2533",
+          "#293447",
+          "#34415a",
+          "#3b4a66",
+          "#80899c",
+          "#bac0c9",
+          "#e7e9ed"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Caption Slate",
+        "canonical": "#5a6478",
+        "tonalRamp": [
+          "#1b1e24",
+          "#2d323c",
+          "#3f4654",
+          "#4f586a",
+          "#5a6478",
+          "#949aa7",
+          "#c5c9d0",
+          "#ebecef"
+        ]
+      },
+      "board-sub": {
+        "role": "neutral",
+        "displayName": "Board Subtitle",
+        "canonical": "#c9d1e0",
+        "tonalRamp": [
+          "#3c3f43",
+          "#656970",
+          "#8d929d",
+          "#b1b8c5",
+          "#c9d1e0",
+          "#dce1eb",
+          "#eceff4",
+          "#f9f9fb"
+        ]
+      },
+      "line-frontend": {
+        "role": "primary",
+        "displayName": "Frontend Vermilion",
+        "canonical": "#e3412b",
+        "tonalRamp": [
+          "#44140d",
+          "#722116",
+          "#9f2e1e",
+          "#c83926",
+          "#e3412b",
+          "#ed8475",
+          "#f5bdb5",
+          "#fce8e6"
+        ],
+        "note": "Default value of the runtime --color-accent; the accent follows the current layer via --layer."
+      },
+      "line-frontend-ink": {
+        "role": "primary",
+        "displayName": "Frontend Vermilion Ink",
+        "canonical": "#b42a19",
+        "tonalRamp": [
+          "#360d08",
+          "#5a150d",
+          "#7e1d12",
+          "#9e2516",
+          "#b42a19",
+          "#ce756a",
+          "#e5b4af",
+          "#f6e5e3"
+        ]
+      },
+      "line-api": {
+        "role": "secondary",
+        "displayName": "API Cobalt",
+        "canonical": "#1f5fd6",
+        "tonalRamp": [
+          "#091d40",
+          "#10306b",
+          "#164396",
+          "#1b54bc",
+          "#1f5fd6",
+          "#6d97e4",
+          "#b1c7f1",
+          "#e4ecfa"
+        ]
+      },
+      "line-api-ink": {
+        "role": "secondary",
+        "displayName": "API Cobalt Ink",
+        "canonical": "#1a4fb3",
+        "tonalRamp": [
+          "#081836",
+          "#0d285a",
+          "#12377d",
+          "#17469e",
+          "#1a4fb3",
+          "#6a8dce",
+          "#afc1e4",
+          "#e4eaf6"
+        ]
+      },
+      "line-backend": {
+        "role": "secondary",
+        "displayName": "Backend Green",
+        "canonical": "#118a4f",
+        "tonalRamp": [
+          "#052918",
+          "#094528",
+          "#0c6137",
+          "#0f7946",
+          "#118a4f",
+          "#64b38d",
+          "#acd6c1",
+          "#e2f1ea"
+        ]
+      },
+      "line-backend-ink": {
+        "role": "secondary",
+        "displayName": "Backend Green Ink",
+        "canonical": "#0d6e3f",
+        "tonalRamp": [
+          "#042113",
+          "#073720",
+          "#094d2c",
+          "#0b6137",
+          "#0d6e3f",
+          "#62a182",
+          "#aaccbc",
+          "#e2eee8"
+        ]
+      },
+      "line-database": {
+        "role": "secondary",
+        "displayName": "Database Violet",
+        "canonical": "#7a3fb0",
+        "tonalRamp": [
+          "#251335",
+          "#3d2058",
+          "#552c7b",
+          "#6b379b",
+          "#7a3fb0",
+          "#a982cc",
+          "#d0bce3",
+          "#efe8f6"
+        ]
+      },
+      "line-database-ink": {
+        "role": "secondary",
+        "displayName": "Database Violet Ink",
+        "canonical": "#6a3399",
+        "tonalRamp": [
+          "#200f2e",
+          "#351a4d",
+          "#4a246b",
+          "#5d2d87",
+          "#6a3399",
+          "#9e7abd",
+          "#cbb8db",
+          "#ede7f3"
+        ]
+      },
+      "line-hosting": {
+        "role": "secondary",
+        "displayName": "Hosting Amber",
+        "canonical": "#e9a21a",
+        "tonalRamp": [
+          "#463108",
+          "#75510d",
+          "#a37112",
+          "#cd8f17",
+          "#e9a21a",
+          "#f1c36a",
+          "#f7deaf",
+          "#fcf4e4"
+        ]
+      },
+      "line-hosting-ink": {
+        "role": "secondary",
+        "displayName": "Hosting Amber Ink",
+        "canonical": "#8a5b00",
+        "tonalRamp": [
+          "#291b00",
+          "#452e00",
+          "#614000",
+          "#795000",
+          "#8a5b00",
+          "#b39459",
+          "#d6c6a6",
+          "#f1ebe0"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On Line",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b3b3b3",
+          "#e0e0e0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ],
+        "note": "Runtime --color-on-accent from --on-layer: white on four lines, Navy Ink (#14213d) on Hosting Amber."
+      },
+      "signal": {
+        "role": "tertiary",
+        "displayName": "Signal Amber",
+        "canonical": "#e9a21a",
+        "tonalRamp": [
+          "#463108",
+          "#75510d",
+          "#a37112",
+          "#cd8f17",
+          "#e9a21a",
+          "#f1c36a",
+          "#f7deaf",
+          "#fcf4e4"
+        ],
+        "note": "Attention only."
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Go Green",
+        "canonical": "#127c47",
+        "tonalRamp": [
+          "#052515",
+          "#093e24",
+          "#0d5732",
+          "#106d3e",
+          "#127c47",
+          "#65aa87",
+          "#acd1bf",
+          "#e3efe9"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Caution Brown",
+        "canonical": "#a35f00",
+        "tonalRamp": [
+          "#311d00",
+          "#523000",
+          "#724300",
+          "#8f5400",
+          "#a35f00",
+          "#c39759",
+          "#dfc7a6",
+          "#f4ece0"
+        ]
+      },
+      "bad": {
+        "role": "tertiary",
+        "displayName": "Stop Red",
+        "canonical": "#c62d1f",
+        "tonalRamp": [
+          "#3b0e09",
+          "#631710",
+          "#8b2016",
+          "#ae281b",
+          "#c62d1f",
+          "#da776d",
+          "#ebb6b1",
+          "#f8e6e4"
+        ]
+      },
+      "shop": {
+        "role": "tertiary",
+        "displayName": "Shopco Teal",
+        "canonical": "#0e5c66",
+        "tonalRamp": [
+          "#04191c",
+          "#072b30",
+          "#0a3e45",
+          "#0c505a",
+          "#0e5c66",
+          "#5e9198",
+          "#a8c4c8",
+          "#e3eded"
+        ],
+        "note": "The Shopco demo app's own brand colour; never a line colour."
+      },
+      "shop-hover": {
+        "role": "tertiary",
+        "displayName": "Shopco Teal Deep",
+        "canonical": "#0b4a52",
+        "tonalRamp": [
+          "#031417",
+          "#062327",
+          "#083338",
+          "#0a4148",
+          "#0b4a52",
+          "#5d8287",
+          "#a7bcbf",
+          "#e2eaeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Station name beside its letter roundel, Quiz title, quiz score (mono)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The term on the station board; quiz result titles."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "Quiz question; Shopco carousel slide titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and section titles, product name, roundel letter."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Definitions, page intro, quiz choices."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Panel descriptions, agent instruction, vague/precise examples, board subtitle."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Line map labels, header stats line, most buttons and control text."
+      },
+      "chip": {
+        "displayName": "Chip",
+        "purpose": "Chips, pills, toggles, captions, specs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase panel section labels: Tell your agent, Stops on the ..., Try."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Vague/Precise badges, You are here, table type rows, sibling tags."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Stop codes, stop-code ranges, URLs, headers, JSON, SQL. Overpass Mono only."
+      },
+      "code-micro": {
+        "displayName": "Code Micro",
+        "purpose": "Code chips inside the hover sign, badges and compact board bar."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sign-lift",
+        "value": "0 4px 10px rgb(20 33 61 / 0.22)",
+        "purpose": "The hover sign."
+      },
+      {
+        "name": "popover",
+        "value": "0 12px 30px rgb(20 33 61 / 0.16)",
+        "purpose": "Menus and floating layers inside the live app."
+      },
+      {
+        "name": "tag",
+        "value": "0 1px 3px rgb(20 33 61 / 0.15)",
+        "purpose": "Show all names tags."
+      },
+      {
+        "name": "outline-halo",
+        "value": "0 0 0 6px color-mix(in oklab, var(--color-accent) 16%, transparent)",
+        "purpose": "Soft ring outside the 3px hover outline."
+      },
+      {
+        "name": "ring-knockout",
+        "value": "0 0 0 3px #fff",
+        "purpose": "Separates the you-are-here ring from the rail."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ring-travel",
+        "value": "gsap.to x, 0.7s, power3.inOut",
+        "purpose": "The you-are-here ring slides along the line map on layer change."
+      },
+      {
+        "name": "sign-post",
+        "value": "scaleY 0 to 1, 0.12s, power3.out",
+        "purpose": "The hover sign post grows from the part."
+      },
+      {
+        "name": "sign-unroll",
+        "value": "clip-path inset(0 100% 0 0) to inset(0), 0.24s, power3.out, overlaps post by 0.02s",
+        "purpose": "The sign plate unrolls left to right."
+      },
+      {
+        "name": "board-flap",
+        "value": "rotationX -90 to 0 + opacity, 0.32s, power3.out, stagger 0.014s per letter",
+        "purpose": "The station board name flips in like a departure board."
+      },
+      {
+        "name": "ui-transition",
+        "value": "150ms colors / transform",
+        "purpose": "Hover fills on pills, stop dot scale 110%."
+      },
+      {
+        "name": "press",
+        "value": "scale 0.97 (0.95 on small buttons)",
+        "purpose": "Active state on live-app buttons."
+      },
+      {
+        "name": "skeleton-sweep",
+        "value": "1.5s linear infinite",
+        "purpose": "Placeholder shimmer; disabled under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Every GSAP tween is skipped and set instantly; sweep and smooth scroll off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy filled action: Start, Next question, Go.",
+      "html": "<button class=\"ds-btn-primary\">Next question</button>",
+      "css": ".ds-btn-primary{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;background:var(--color-ink,#14213d);color:#fff;border:0;border-radius:8px;padding:10px 20px;font-size:15px;font-weight:800;cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover{background:var(--color-ink-2,#3b4a66)}.ds-btn-primary:focus-visible{outline:3px solid var(--color-accent,#e3412b);outline-offset:3px}"
+    },
+    {
+      "name": "Pill Outline",
+      "kind": "button",
+      "refersTo": "pill-outline",
+      "description": "Navy-framed pill for Quiz, Copy, More/Less and stop chips.",
+      "html": "<button class=\"ds-pill\">Copy</button>",
+      "css": ".ds-pill{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;background:#fff;color:#14213d;border:2px solid #14213d;border-radius:9999px;padding:2px 10px;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s}.ds-pill:hover{background:#14213d;color:#fff}.ds-pill:focus-visible{outline:3px solid var(--color-accent,#e3412b);outline-offset:3px}"
+    },
+    {
+      "name": "Shop Button",
+      "kind": "button",
+      "refersTo": "shop-button",
+      "description": "The Shopco demo app's own call to action, in its brand teal; never a line colour.",
+      "html": "<button class=\"ds-shop-btn\">Shop the sale</button>",
+      "css": ".ds-shop-btn{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;background:var(--color-shop,#0e5c66);color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s,transform .15s}.ds-shop-btn:hover{background:var(--color-shop-hover,#0b4a52)}.ds-shop-btn:active{transform:scale(.97)}.ds-shop-btn:focus-visible{outline:3px solid var(--color-accent,#e3412b);outline-offset:3px}"
+    },
+    {
+      "name": "Stop Chips",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "A component's stops; the selected one fills with the current line colour.",
+      "html": "<ul class=\"ds-chips\"><li><button class=\"ds-chip\">Track</button></li><li><button class=\"ds-chip ds-chip-on\" aria-current=\"true\">Thumb</button></li><li><button class=\"ds-chip\">Label</button></li></ul>",
+      "css": ".ds-chips{display:flex;gap:6px;list-style:none;margin:0;padding:0;font-family:Overpass,ui-sans-serif,system-ui,sans-serif}.ds-chip{border:2px solid #14213d;background:#fff;color:#14213d;border-radius:9999px;padding:2px 10px;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s}.ds-chip:hover{background:#14213d;color:#fff}.ds-chip-on,.ds-chip-on:hover{border-color:var(--color-accent,#e3412b);background:var(--color-accent,#e3412b);color:var(--color-on-accent,#fff)}.ds-chip:focus-visible{outline:3px solid var(--color-accent,#e3412b);outline-offset:3px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "2px Field Edge border; navy on focus with the line-coloured ring.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search products\" />",
+      "css": ".ds-input{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;height:44px;border:2px solid #b9c1cc;border-radius:8px;background:#fff;color:#14213d;padding:0 8px;font-size:15px;caret-color:var(--color-accent,#e3412b);outline:none}.ds-input:focus-visible{border-color:#14213d;outline:3px solid var(--color-accent,#e3412b);outline-offset:3px}"
+    },
+    {
+      "name": "Framed Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White panel in a 2px navy frame holding a live diagram on an inset stage.",
+      "html": "<section class=\"ds-panel\"><h2>Request and response</h2><p>Press Send and hover any piece.</p><div class=\"ds-stage\"></div></section>",
+      "css": ".ds-panel{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;background:#fff;color:#14213d;border:2px solid #14213d;border-radius:12px;padding:24px}.ds-panel h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}.ds-panel p{margin:4px 0 0;font-size:15px;line-height:1.625;color:#3b4a66}.ds-stage{margin-top:16px;height:80px;background:#f7f8fa;border:1px solid #d5dae1;border-radius:8px}"
+    },
+    {
+      "name": "Line Map",
+      "kind": "nav",
+      "refersTo": "line-map",
+      "description": "Header navigation: five stops on one striped rail, the current stop ringed in its line colour.",
+      "html": "<nav class=\"ds-map\"><div class=\"ds-rail\"><span style=\"background:#e3412b\"></span><span style=\"background:#1f5fd6\"></span><span style=\"background:#118a4f\"></span><span style=\"background:#7a3fb0\"></span><span style=\"background:#e9a21a\"></span></div><ol><li><i></i>Frontend</li><li class=\"here\"><i></i>API</li><li><i></i>Backend</li><li><i></i>Database</li><li><i></i>Hosting</li></ol></nav>",
+      "css": ".ds-map{position:relative;font-family:Overpass,ui-sans-serif,system-ui,sans-serif;padding-top:12px;min-width:420px}.ds-rail{position:absolute;left:0;right:0;top:25px;height:8px;border-radius:9999px;overflow:hidden;display:flex}.ds-rail span{flex:1}.ds-map ol{position:relative;display:flex;list-style:none;margin:0;padding:0}.ds-map li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#5a6478;cursor:pointer}.ds-map li:hover{color:#14213d}.ds-map i{display:block;margin-top:5px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:5px solid #14213d;background:#fff;transition:transform .15s}.ds-map li:hover i{transform:scale(1.1)}.ds-map li.here{color:#14213d;font-weight:800}.ds-map li.here i{width:34px;height:34px;margin-top:0;border:6px solid #1f5fd6;box-shadow:0 0 0 3px #fff}"
+    },
+    {
+      "name": "Station Header",
+      "kind": "custom",
+      "refersTo": "station-header-roundel",
+      "description": "Opens every layer page: letter roundel and station name, stats line with drawn dots and the stop-code range, intro, 6px line rule.",
+      "html": "<header class=\"ds-station\"><h1><span class=\"ds-roundel\">F</span>Frontend</h1><p class=\"ds-stats\">12 components<i></i>64 stops<i></i><code>F-01 to F-64</code></p><p class=\"ds-intro\">A working shop app. Hover any piece to see its name.</p></header>",
+      "css": ".ds-station{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;max-width:48rem;padding-bottom:20px;border-bottom:6px solid var(--color-accent,#e3412b);color:#14213d}.ds-station h1{display:flex;align-items:center;gap:12px;margin:0;font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}.ds-roundel{display:grid;place-items:center;width:44px;height:44px;border-radius:9999px;background:var(--color-accent,#e3412b);color:var(--color-on-accent,#fff);font-size:20px}.ds-stats{margin:12px 0 0;font-size:15px;font-weight:600}.ds-stats i{display:inline-block;width:4px;height:4px;margin:0 8px;border-radius:9999px;background:currentColor;opacity:.6;vertical-align:middle}.ds-stats code{font-family:'Overpass Mono',ui-monospace,monospace;font-weight:500}.ds-intro{margin:8px 0 0;font-size:16px;line-height:1.625;color:#3b4a66}"
+    },
+    {
+      "name": "Hover Sign",
+      "kind": "custom",
+      "refersTo": "hover-sign",
+      "description": "Line-coloured sign on a short post naming the part under the pointer, with its stop code.",
+      "html": "<div class=\"ds-sign-wrap\"><div class=\"ds-sign\"><b>Thumb</b><code>F-05</code></div><span class=\"ds-post\"></span><div class=\"ds-target\"></div></div>",
+      "css": ".ds-sign-wrap{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;display:inline-flex;flex-direction:column;align-items:flex-start}.ds-sign{display:flex;align-items:center;gap:8px;background:var(--color-accent,#e3412b);color:var(--color-on-accent,#fff);border-radius:6px;padding:4px 6px 4px 10px;box-shadow:0 4px 10px rgb(20 33 61/.22)}.ds-sign b{font-size:15px;font-weight:800}.ds-sign code{font-family:'Overpass Mono',ui-monospace,monospace;font-size:11.5px;font-weight:500;background:#fff;color:var(--color-accent-soft,#b42a19);border-radius:3px;padding:1px 6px}.ds-post{display:block;margin:0 12px;width:3px;height:12px;background:var(--color-accent,#e3412b)}.ds-target{width:120px;height:20px;border-radius:5px;outline:3px solid var(--color-accent,#e3412b);box-shadow:0 0 0 6px color-mix(in oklab,var(--color-accent,#e3412b) 16%,transparent)}"
+    },
+    {
+      "name": "Station Board Head",
+      "kind": "custom",
+      "refersTo": "station-board-head",
+      "description": "Navy name board with the term, its stop code and an 8px current-line base rule.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-board-row\"><h2>Thumb</h2><code>F-05</code></div><p>Part of the Slider</p></div>",
+      "css": ".ds-board{font-family:Overpass,ui-sans-serif,system-ui,sans-serif;background:#14213d;color:#fff;padding:20px 24px;border-bottom:8px solid var(--color-accent,#e3412b);border-radius:12px 12px 0 0;width:340px}.ds-board-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ds-board h2{margin:0;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}.ds-board code{margin-top:6px;font-family:'Overpass Mono',ui-monospace,monospace;font-size:13px;font-weight:500;background:var(--color-accent,#e3412b);border-radius:4px;padding:2px 8px;color:var(--color-on-accent,#fff)}.ds-board p{margin:6px 0 0;font-size:15px;color:#c9d1e0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Transit Line",
+    "overview": "An app is a line you ride from the screen down to the server, and every part of it is a named stop. The system borrows the plain confidence of city metro wayfinding: an enamel-white ground, deep navy ink, white panels held in 2px navy frames, and one line colour per layer of the app. The learner always knows which stop they are on, because the header is a line map, the page opens with a station name in its line's roundel, and the whole page takes the current line's colour.\n\nDensity is that of a working tool, not a brochure. The live app sits in a framed panel on the left and does real work; the station board sits sticky on the right and explains whatever the pointer touches, and it is never empty, because every layer arrives with its first stop already named. Hierarchy comes from weight and case far more than from size: one family (Overpass) on a fixed eight-step scale, with Overpass Mono reserved for code and stop codes. Motion is wayfinding motion: the \"you are here\" ring travels along the line, the hover sign unrolls from its post, the board name flips in like a departure board.\n\nThe world deliberately replaces the previous dark \"blueprint\" dev-tool shell with its neon accent, and refuses the generic white docs site with tabs.",
+    "keyCharacteristics": [
+      "Enamel-white ground, navy ink, white panels in 2px navy frames with 12px corners.",
+      "Five line colours, one per layer; only the current one appears on a page, driving every accent through `--layer`.",
+      "Stop codes (F-05, A-12) name every part, set in Overpass Mono on a line-coloured chip.",
+      "One sans family on eight sizes (40 / 30 / 24 / 20 / 16 / 15 / 13 / 11); rank by weight and uppercase labels.",
+      "Flat colour throughout: no gradients, no glass, no side stripes; line rules run horizontally under a block.",
+      "GSAP motion that moves along the line or out of a sign post, always skipped under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Line Rule",
+        "body": "The only line colour on a page is that page's line. It goes to the station roundel and header rule, the hover sign and outline, the board's base rule, stop codes and selected chips; nowhere else. The other four colours appear only together, on the line map.",
+        "section": "colors"
+      },
+      {
+        "name": "The Navy Frame Rule",
+        "body": "Containers are framed, not floated: a 2px Navy Ink border is the default edge of every panel, card, pill and the header's base.",
+        "section": "colors"
+      },
+      {
+        "name": "The Meaning Colour Rule",
+        "body": "Green, red, brown and Signal Amber carry state (right, wrong, warning, attention) and are never used as decoration or as brand.",
+        "section": "colors"
+      },
+      {
+        "name": "The Shop Is Not A Line Rule",
+        "body": "Anything branded inside the demo app uses Shopco Teal, never a line colour or a meaning colour, so the learner never reads the shop's own button as part of the wayfinding.",
+        "section": "colors"
+      },
+      {
+        "name": "The Eight Sizes Rule",
+        "body": "Every piece of text sits on 40 / 30 / 24 / 20 / 16 / 15 / 13 / 11. A new need is met with weight or case on an existing step, never a new size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Code Is Mono Rule",
+        "body": "Overpass Mono marks something you could type or quote exactly: a stop code, a URL, a query, a score. Never use it for prose, labels or decoration.",
+        "section": "typography"
+      },
+      {
+        "name": "The Frame Before Shadow Rule",
+        "body": "If a surface sits in the page, give it a navy frame or a tonal inset. A shadow means it floats above the app and points at something.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat Field Rule",
+        "body": "Fills are single flat colours. Carousel slides are flat fields of Shopco Teal, Navy Ink, Chip Grey or a pale teal; the only gradient in the product is the transparent band of the skeleton sweep.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every accent from `--color-accent` / `--color-accent-soft` / `--color-on-accent` so it follows the current line, and set new lines in `src/layers/layers.js` with a `color`, an `ink`, and an `on` when white text fails on the colour.",
+      "Do frame panels with a 2px Navy Ink border and 12px corners on Panel White, with Enamel White (#f2f4f6) behind.",
+      "Do give every named part a stop code (layer letter plus two-digit number, e.g. F-05) and show it in Overpass Mono.",
+      "Do set every text on the eight-step scale (40 / 30 / 24 / 20 / 16 / 15 / 13 / 11) and rank with weight and uppercase labels.",
+      "Do give every new layer a `START_STOP` so its station board opens on a named part.",
+      "Do separate values in a stats line with the drawn `Sep` dot, not a typed middle dot.",
+      "Do make motion move along the line or out of a sign, ease with power3, and skip it entirely under `prefers-reduced-motion`.",
+      "Do keep the `data-board` / `data-part` naming contract on every element that should get a sign."
+    ],
+    "donts": [
+      "Don't return to the dark dev-tool shell with a neon accent, or drift toward a generic white docs site with tabs.",
+      "Don't show more than one line colour on a layer page; the five appear together only on the line map.",
+      "Don't brand anything in the demo shop with a line or meaning colour; the shop uses Shopco Teal.",
+      "Don't use Overpass Mono for prose or labels, or load weights beyond Overpass 400 / 500 / 600 / 700 / 800 and Overpass Mono 500.",
+      "Don't fill a surface with a gradient or glass, or give a row or card a coloured side stripe.",
+      "Don't add a shadow to a panel that sits in the page; shadows are for the sign, tags and popovers.",
+      "Don't use any transit operator's roundel or branding for the mark; the mark is our own stop on a short line.",
+      "Don't use the meaning colours (ok, bad, warn, signal) for decoration."
+    ]
+  }
+}

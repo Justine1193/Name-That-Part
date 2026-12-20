@@ -104,7 +104,7 @@ export default function FlowDiagram({ example, variant, mini }) {
           <span
             data-part={g.part ?? g.id}
             data-anchor="100,50"
-            className="absolute -top-2.5 left-3 bg-ink-900 px-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute"
+            className="absolute -top-2.5 left-3 bg-surface px-1.5 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink-2"
           >
             {g.label}
           </span>
@@ -116,7 +116,7 @@ export default function FlowDiagram({ example, variant, mini }) {
         <defs>
           {['lit', 'dim'].map((kind) => (
             <marker key={kind} id={`${markerId}-${kind}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,1 L9,5 L0,9 z" fill={kind === 'lit' ? '#f4f3ef' : '#4a505a'} />
+              <path d="M0,1 L9,5 L0,9 z" fill={kind === 'lit' ? '#14213d' : '#9aa4b5'} />
             </marker>
           ))}
         </defs>
@@ -127,8 +127,8 @@ export default function FlowDiagram({ example, variant, mini }) {
               key={e.id}
               d={e.geo.d}
               fill="none"
-              stroke={lit ? '#f4f3ef' : '#3a3f48'}
-              strokeWidth={lit ? 1.6 : 1.2}
+              stroke={lit ? '#14213d' : '#b9c1cc'}
+              strokeWidth={lit ? 2.5 : 1.5}
               strokeDasharray={e.dashed ? '5 4' : undefined}
               markerEnd={`url(#${markerId}-${lit ? 'lit' : 'dim'})`}
               className="transition-[stroke] duration-200"
@@ -145,8 +145,8 @@ export default function FlowDiagram({ example, variant, mini }) {
             key={e.id}
             data-part={e.part}
             data-anchor="100,0"
-            className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border bg-ink-900 px-1.5 py-px font-mono text-[11px] transition-colors ${
-              litEdges.has(e.id) ? 'border-line-strong text-paper' : 'border-line text-mute'
+            className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border bg-surface px-1.5 py-px font-mono text-[11px] transition-colors ${
+              litEdges.has(e.id) ? 'border-line-strong text-ink' : 'border-line text-mute'
             }`}
             style={{ left: e.geo.label[0], top: e.geo.label[1] }}
           >
@@ -163,9 +163,9 @@ export default function FlowDiagram({ example, variant, mini }) {
             <div key={n.id} className="absolute" style={{ left: n.x - 9, top: n.y - 9 }}>
               <div
                 data-part={n.part ?? n.id}
-                className={`size-[18px] rounded-full border-2 transition-colors ${failed ? 'border-bad bg-bad' : lit ? 'border-paper bg-paper' : 'border-line-strong bg-ink-900'}`}
+                className={`size-[18px] rounded-full border-2 transition-colors ${failed ? 'border-bad bg-bad' : lit ? 'border-ink bg-ink' : 'border-line-strong bg-surface'}`}
               />
-              <span className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap font-mono text-[10.5px] text-mute">{n.label}</span>
+              <span className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-mute">{n.label}</span>
             </div>
           )
         }
@@ -175,18 +175,18 @@ export default function FlowDiagram({ example, variant, mini }) {
             data-part={n.part ?? n.id}
             data-anchor="100,0"
             className={`absolute flex flex-col items-center justify-center rounded-lg border px-2 text-center transition-colors duration-200 ${
-              failed ? 'border-bad bg-bad/10' : lit ? 'border-paper/70 bg-ink-800' : 'border-line-strong bg-ink-850'
+              failed ? 'border-2 border-bad bg-[#fdecea]' : lit ? 'border-2 border-ink bg-surface' : 'border-2 border-line bg-surface'
             }`}
             style={{ left: n.x - n.w / 2, top: n.y - n.h / 2, width: n.w, height: n.h }}
           >
-            <span className={`flex items-center gap-1.5 text-[13px] font-medium leading-tight ${failed ? 'text-bad' : lit ? 'text-paper' : 'text-soft'}`}>
+            <span className={`flex items-center gap-1.5 text-[13px] font-medium leading-tight ${failed ? 'text-bad' : lit ? 'text-ink' : 'text-ink-2'}`}>
               {n.icon && <Icon name={n.icon} className="size-3.5 shrink-0" />}
               {n.label}
             </span>
-            {n.sub && <span className="mt-0.5 max-w-full truncate font-mono text-[10.5px] text-mute">{n.sub}</span>}
+            {n.sub && <span className="mt-0.5 max-w-full truncate font-mono text-[11px] text-mute">{n.sub}</span>}
             {failed && (
-              <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-bad font-mono text-[11px] font-bold text-ink-950" aria-hidden="true">
-                ✕
+              <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-bad text-white" aria-hidden="true">
+                <svg viewBox="0 0 12 12" className="size-2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l6 6M9 3l-6 6" /></svg>
               </span>
             )}
           </div>
@@ -199,7 +199,7 @@ export default function FlowDiagram({ example, variant, mini }) {
           key={note.id}
           data-part={note.part ?? note.id}
           data-anchor={note.segments ? '0,50' : '100,0'}
-          className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-ink-850 px-2 py-1 text-[11.5px] text-soft ${
+          className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-surface-2 px-2 py-1 text-[11px] text-ink-2 ${
             note.mono ? 'font-mono' : ''
           }`}
           style={{ left: note.x, top: note.y }}
@@ -218,7 +218,7 @@ export default function FlowDiagram({ example, variant, mini }) {
       {currentEdge && (
         <motion.span
           key={`${variant}-${run}`}
-          className="pointer-events-none absolute -left-[5px] -top-[5px] size-2.5 rounded-full bg-callout shadow-[0_0_10px_#ff7a1a]"
+          className="pointer-events-none absolute -left-[5px] -top-[5px] size-3 rounded-full bg-accent ring-[3px] ring-white"
           initial={{ x: currentEdge.geo.points[0][0], y: currentEdge.geo.points[0][1] }}
           animate={{ x: currentEdge.geo.points.map((p) => p[0]), y: currentEdge.geo.points.map((p) => p[1]) }}
           transition={{ duration: STEP_MS / 1000, ease: 'linear' }}
@@ -230,7 +230,7 @@ export default function FlowDiagram({ example, variant, mini }) {
         <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3">
           <span
             data-part="status"
-            className={`min-h-6 rounded-md border bg-ink-900 px-2 py-0.5 font-mono text-[11.5px] transition-opacity ${tone} ${finished && theCase.message ? 'opacity-100' : 'opacity-0'}`}
+            className={`min-h-6 rounded-md border bg-surface px-2 py-0.5 font-mono text-[11px] transition-opacity ${tone} ${finished && theCase.message ? 'opacity-100' : 'opacity-0'}`}
           >
             {theCase.message ?? ''}
           </span>
@@ -238,7 +238,7 @@ export default function FlowDiagram({ example, variant, mini }) {
             type="button"
             onClick={() => setRun(0)}
             disabled={run !== null || model.path.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-md bg-paper px-3 py-1 text-[12.5px] font-semibold text-ink-950 hover:bg-white disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1 text-[13px] font-semibold text-ground hover:bg-ink-2 disabled:opacity-50"
           >
             <svg viewBox="0 0 12 12" className="size-2.5" fill="currentColor" aria-hidden="true"><path d="M3 2l7 4-7 4z" /></svg>
             {example.runLabel ?? 'Run'}

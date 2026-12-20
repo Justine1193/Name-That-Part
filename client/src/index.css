@@ -1,106 +1,94 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   index.css — Tailwind + the "blueprint" design tokens.
-   @theme turns these variables into Tailwind classes, e.g. --color-callout
-   becomes bg-callout / text-callout / border-callout.
+   index.css — the "Transit Line" design system.
+
+   An app is a line you ride from the screen down to the server; every part is
+   a named stop. Enamel-white ground, navy ink, white panels with navy frames,
+   and one line colour per layer.
+
+   @theme turns these variables into Tailwind classes:
+   --color-ink → text-ink / bg-ink / border-ink, and so on.
    ───────────────────────────────────────────────────────────────────────────── */
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Overpass", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Overpass Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Surfaces, darkest to lightest */
-  --color-ink-950: #08090b; /* page */
-  --color-ink-900: #0b0d10; /* board canvas */
-  --color-ink-850: #101317; /* panels */
-  --color-ink-800: #151920;
-  --color-ink-700: #1f242c;
-  --color-line: #262b33; /* thin outlines */
-  --color-line-strong: #3a3f48;
-  --color-mute: #8b93a1; /* secondary text */
-  --color-soft: #c9ced6;
+  /* Surfaces, from the page ground to raised panels */
+  --color-ground: #f2f4f6; /* enamel white: the page */
+  --color-surface: #ffffff; /* panels */
+  --color-surface-2: #f7f8fa; /* inset areas inside panels */
+  --color-surface-3: #eceff3; /* chips, code, hovered rows */
+  --color-fill: #dfe3e9; /* placeholders (skeleton bars) */
+  --color-line: #d5dae1; /* thin dividers */
+  --color-line-strong: #b9c1cc; /* input borders */
 
-  /* Meaning colors */
-  --color-paper: #f4f3ef; /* the main subject (white) */
-  --color-callout: #ff7a1a; /* labels + arrows (orange) */
-  --color-callout-soft: #ffb27a; /* measurements */
-  --color-hot: #ffd23f; /* hotspots (yellow) */
-  --color-card: #fff4c9; /* tooltip cards (pale yellow) */
-  --color-card-ink: #1d1a10;
-  --color-ok: #3ddc97;
-  --color-bad: #ff5d5d;
-  --color-warn: #ffb547;
+  /* Ink */
+  --color-ink: #14213d; /* main text, frames, primary buttons */
+  --color-ink-2: #3b4a66; /* secondary text */
+  --color-mute: #5a6478; /* captions (still ≥4.5:1 on white) */
+
+  /* The five lines. --layer is set by the page you are on. */
+  --color-line-frontend: #e3412b;
+  --color-line-api: #1f5fd6;
+  --color-line-backend: #118a4f;
+  --color-line-database: #7a3fb0;
+  --color-line-hosting: #e9a21a;
+  --color-accent: var(--layer, #e3412b); /* the current line's colour */
+  --color-accent-soft: var(--layer-ink, #b42a19); /* the same hue, dark enough for text */
+  --color-on-accent: var(--on-layer, #ffffff); /* text on the line colour (navy on amber) */
+
+  /* Meaning colours (only where they carry a state) */
+  --color-signal: #e9a21a; /* attention: badges, pins */
+  --color-signal-hover: #f2b23a;
+  --color-ok: #127c47;
+  --color-warn: #a35f00;
+  --color-bad: #c62d1f;
+
+  /* Shopco (the demo app) has its own brand colour, never one of the lines */
+  --color-shop: #0e5c66;
+  --color-shop-hover: #0b4a52;
+
+  /* "Tell your agent" boxes: the current line, washed out */
+  --color-card: color-mix(in oklab, var(--layer, #e3412b) 9%, white);
+  --color-card-ink: #14213d;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 body {
-  @apply bg-ink-950 text-soft font-sans antialiased;
-  /* subtle dot grid */
-  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.055) 1px, transparent 0);
-  background-size: 22px 22px;
+  @apply bg-ground text-ink font-sans antialiased;
+  font-feature-settings: "tnum" 1; /* numbers line up in tables, prices, codes */
 }
 
-/* Keyboard focus is always visible. */
+/* The parts of the page the browser draws, themed too. */
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b9c1cc transparent;
+}
 :focus-visible {
-  outline: 2px solid var(--color-paper);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
+  border-radius: 4px;
+}
+a {
+  text-underline-offset: 3px;
 }
 
-/* The board canvas: fine grid + major grid lines, like engineering paper. */
+/* Panels that hold a live diagram: a slightly darker inset surface. */
 .blueprint {
-  background-color: var(--color-ink-900);
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px),
-    linear-gradient(rgb(255 255 255 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.055) 1px, transparent 1px);
-  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+  background-color: var(--color-surface-2);
 }
-
-/* A part being explained glows orange. The Board sets data-hl on it. */
-[data-hl] {
-  outline: 2px solid var(--color-callout) !important;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px rgb(255 122 26 / 0.18), 0 0 24px rgb(255 122 26 / 0.35) !important;
-  transition: outline-color 150ms, box-shadow 150ms;
-}
-
-/* Hotspot pulse: plays 3 times when a board first appears. */
-@keyframes hot-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(255 210 63 / 0.75); }
-  100% { box-shadow: 0 0 0 14px rgb(255 210 63 / 0); }
-}
-.hot-pulse { animation: hot-pulse 1.6s ease-out 3; }
-
-/* Skeleton loader shimmer (used by the skeleton example and loading states). */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.shimmer {
-  background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.07) 50%, transparent 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s linear infinite;
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
-}
-.shake { animation: shake 0.25s ease-in-out 2; }
-
-/* Respect people who asked their system for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  .hot-pulse, .shimmer, .shake { animation: none !important; }
-  * { scroll-behavior: auto !important; }
-}
-
-/* Tiny scrollbar for horizontal strips */
-.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
 /* Skeleton shimmer band that sweeps across a placeholder card. */
 @keyframes sweep {
@@ -115,6 +103,8 @@ body {
   to { width: 0%; }
 }
 
+/* Respect people who asked their system for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .sweep { animation: none; }
+  .sweep { animation: none !important; }
+  * { scroll-behavior: auto !important; }
 }

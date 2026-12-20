@@ -21,18 +21,18 @@ function SystemPanel({ board }) {
   if (!Renderer) return null
 
   return (
-    <section aria-labelledby={`h-${board.slug}`} className="rounded-xl border border-line bg-ink-900/70 p-4 sm:p-5">
+    <section aria-labelledby={`h-${board.slug}`} className="rounded-xl border-2 border-ink bg-surface p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
-          <h2 id={`h-${board.slug}`} className="text-[17px] font-semibold text-paper">
+          <h2 id={`h-${board.slug}`} className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
             {board.title}
           </h2>
-          <p className="mt-0.5 text-[13.5px] leading-relaxed text-mute">{board.description}</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{board.description}</p>
         </div>
       </div>
       {board.variants.length > 1 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label={`${board.title} scenario`}>
-          <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.12em] text-mute">Try:</span>
+          <span className="mr-1 text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">Try</span>
           {board.variants.map((v) => (
             <button
               key={v.stateKey}
@@ -41,8 +41,8 @@ function SystemPanel({ board }) {
               aria-checked={v.stateKey === variant}
               title={v.description}
               onClick={() => setVariant(v.stateKey)}
-              className={`rounded-full border px-2.5 py-1 text-[12.5px] transition-colors ${
-                v.stateKey === variant ? 'border-paper bg-paper text-ink-950' : 'border-line-strong text-soft hover:border-mute hover:text-paper'
+              className={`rounded-full border-2 px-3 py-0.5 text-[13px] font-semibold transition-colors ${
+                v.stateKey === variant ? 'border-accent bg-accent text-on-accent' : 'border-ink/25 text-ink hover:border-ink'
               }`}
             >
               {v.name}

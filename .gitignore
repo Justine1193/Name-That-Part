@@ -6,4 +6,8 @@ dist/
 .claude/settings.local.json
 _backup-v1/
 .vercel
-.impeccable/
+**/.impeccable/mocks/
+**/.impeccable/review/
+**/.impeccable/tmp/
+**/.impeccable/questions/
+**/.impeccable/hook.cache.json

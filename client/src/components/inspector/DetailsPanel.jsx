@@ -1,78 +1,137 @@
-// The panel next to the app: everything about what you are hovering.
+// ─────────────────────────────────────────────────────────────────────────────
+// DetailsPanel — the station board next to the app. A navy name board shows
+// what you are pointing at and its stop code; below it, what it means, the
+// instruction to copy, and the other stops of the same component.
 // Desktop: a sticky column on the right. Small screens: a bar at the bottom.
-import { useState } from 'react'
+// When the name changes, its letters flip in like a departure board (GSAP).
+// ─────────────────────────────────────────────────────────────────────────────
+import { useLayoutEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import CopyButton from '../board/CopyButton.jsx'
 import { useInspector } from './Inspector.jsx'
+import Sep from '../layout/Sep.jsx'
 
-function PartList({ board, onPick }) {
+// The name, one span per letter, so the letters can flip in one after another.
+function FlapName({ text, className }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    if (!ref.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const letters = ref.current.querySelectorAll('[data-l]')
+    const tween = gsap.fromTo(
+      letters,
+      { rotationX: -90, opacity: 0 },
+      { rotationX: 0, opacity: 1, duration: 0.32, ease: 'power3.out', stagger: { each: 0.014, from: 'start' } },
+    )
+    return () => tween.kill()
+  }, [text])
   return (
-    <div className="mt-4">
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-mute">Its parts · click to find one</p>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {board.parts.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            onClick={() => onPick(`${board.slug}:${p.key}`)}
-            className="rounded-full border border-callout/40 px-2 py-0.5 text-[12.5px] text-callout hover:bg-callout/10"
-          >
-            {p.term}
-          </button>
-        ))}
-      </div>
+    <h2 ref={ref} className={className} aria-label={text} style={{ perspective: 600 }}>
+      {text.split(' ').map((word, w) => (
+        <span key={w} className="inline-block whitespace-nowrap" aria-hidden="true">
+          {[...word].map((ch, i) => (
+            <span key={i} data-l="" className="inline-block origin-top">
+              {ch}
+            </span>
+          ))}
+          {'\u00a0'}
+        </span>
+      ))}
+    </h2>
+  )
+}
+
+function Stops({ board, currentId, onPick }) {
+  return (
+    <div className="mt-6">
+      <h3 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">Stops on the {board.title}</h3>
+      <ul className="mt-2.5 flex flex-wrap gap-1.5">
+        {board.parts.map((p) => {
+          const id = `${board.slug}:${p.key}`
+          const on = id === currentId
+          return (
+            <li key={p.key}>
+              <button
+                type="button"
+                onClick={() => onPick(id)}
+                aria-current={on || undefined}
+                className={`rounded-full border-2 px-2.5 py-0.5 text-[13px] font-semibold transition-colors ${
+                  on ? 'border-accent bg-accent text-on-accent' : 'border-ink text-ink hover:bg-ink hover:text-surface'
+                }`}
+              >
+                {p.term}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
 
-function Body({ info, path, terms, onPick }) {
+function Board({ info }) {
+  const { part, board } = info
+  return (
+    <div className="border-b-[8px] border-accent bg-ink px-6 pb-5 pt-5 text-white">
+      <div className="flex items-start justify-between gap-3">
+        <FlapName key={info.id} text={info.term} className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em]" />
+        {info.code && <span className="mt-1.5 shrink-0 rounded-[4px] bg-accent px-2 py-0.5 font-mono text-[13px] font-medium text-on-accent">{info.code}</span>}
+      </div>
+      <p className="mt-1.5 text-[15px] text-[#c9d1e0]">{part ? <>Part of the {board.title}</> : <>A whole component<Sep />{board.parts.length} parts</>}</p>
+    </div>
+  )
+}
+
+function Body({ info, onPick }) {
   const { board, part } = info
   return (
-    <>
-      {path.length > 1 && (
-        <p className="flex flex-wrap items-center gap-1 font-mono text-[11px] text-mute">
-          {path.map((id, i) => (
-            <span key={id} className="flex items-center gap-1">
-              {i > 0 && <span aria-hidden="true">›</span>}
-              <span className={i === path.length - 1 ? 'text-callout' : ''}>{terms[id]?.term}</span>
-            </span>
-          ))}
+    <div className="px-6 py-5">
+      <p className="text-[16px] leading-relaxed text-ink">{part ? part.definition : board.description}</p>
+      {part?.measurementLabel && (
+        <p className="mt-2 text-[13px] text-ink-2">
+          Spec: <span className="font-mono">{part.measurementLabel}</span>
         </p>
       )}
-      <h2 className="mt-1 text-2xl font-semibold tracking-tight text-paper">{info.term}</h2>
-      {part ? (
-        <p className="mt-0.5 text-[13px] text-mute">
-          part of the <span className="text-soft">{board.title}</span>
-          {part.measurementLabel && <span className="ml-2 rounded border border-dashed border-callout-soft/50 px-1 font-mono text-[11px] text-callout-soft">{part.measurementLabel}</span>}
-        </p>
-      ) : (
-        <p className="mt-0.5 text-[13px] text-mute">a whole component</p>
-      )}
-
-      <p className="mt-3 text-[15px] leading-relaxed text-soft">{part ? part.definition : board.description}</p>
 
       {part && (
         <>
-          <div className="mt-4 rounded-lg bg-card px-3 pb-2.5 pt-2 text-card-ink">
+          <div className="mt-5 rounded-lg bg-card px-4 pb-3.5 pt-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-card-ink/70">Tell your agent</p>
-              <CopyButton text={part.tellYourAgent} className="-mr-1.5 text-card-ink hover:bg-card-ink/10" />
+              <h3 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-ink">Tell your agent</h3>
+              <CopyButton text={part.tellYourAgent} className="-mr-2 border-2 border-ink bg-surface text-ink hover:bg-ink hover:text-surface" />
             </div>
-            <p className="mt-1 text-[13.5px] leading-relaxed">{part.tellYourAgent}</p>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-ink">{part.tellYourAgent}</p>
           </div>
-          <dl className="mt-4 grid gap-2 text-[13.5px] leading-snug">
-            <div className="flex gap-2">
-              <dt className="mt-px w-[62px] shrink-0 self-start rounded bg-bad/15 px-1 py-px text-center font-mono text-[10px] font-medium uppercase text-bad">Vague</dt>
-              <dd className="text-mute">“{part.vagueExample}”</dd>
+          <dl className="mt-5 grid gap-2.5 text-[15px] leading-snug">
+            <div className="flex gap-3">
+              <dt className="mt-px w-[68px] shrink-0 self-start rounded-[4px] bg-bad/10 py-0.5 text-center text-[11px] font-extrabold uppercase tracking-[0.06em] text-bad">Vague</dt>
+              <dd className="text-ink-2">“{part.vagueExample}”</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="mt-px w-[62px] shrink-0 self-start rounded bg-ok/15 px-1 py-px text-center font-mono text-[10px] font-medium uppercase text-ok">Precise</dt>
-              <dd className="text-paper">“{part.preciseExample}”</dd>
+            <div className="flex gap-3">
+              <dt className="mt-px w-[68px] shrink-0 self-start rounded-[4px] bg-ok/10 py-0.5 text-center text-[11px] font-extrabold uppercase tracking-[0.06em] text-ok">Precise</dt>
+              <dd className="text-ink">“{part.preciseExample}”</dd>
             </div>
           </dl>
         </>
       )}
-      <PartList board={board} onPick={onPick} />
-    </>
+      <Stops board={board} currentId={info.id} onPick={onPick} />
+    </div>
+  )
+}
+
+function Controls({ info, pinned, setPinned, showAll, setShowAll, currentId }) {
+  const btn = (on) =>
+    `rounded-full border-2 px-3 py-1 text-[13px] font-semibold transition-colors ${on ? 'border-ink bg-ink text-surface' : 'border-ink/25 text-ink hover:border-ink'}`
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" role="switch" aria-checked={showAll} onClick={() => setShowAll(!showAll)} className={btn(showAll)}>
+        Show all names
+      </button>
+      {info && (
+        <button type="button" aria-pressed={!!pinned} onClick={() => setPinned(pinned ? null : currentId)} className={btn(!!pinned)}>
+          {pinned ? 'Pinned (P to unpin)' : 'Pin (P)'}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -84,67 +143,58 @@ export default function DetailsPanel() {
     reveal(id)
     setPinned(id)
   }
-
-  const controls = (
-    <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={showAll}
-        onClick={() => setShowAll(!showAll)}
-        className={`rounded-md border px-2 py-1 text-[12px] ${showAll ? 'border-callout/60 bg-callout/10 text-callout' : 'border-line-strong text-soft hover:text-paper'}`}
-      >
-        Show all names
-      </button>
-      {info && (
-        <button
-          type="button"
-          onClick={() => setPinned(pinned ? null : current.id)}
-          className={`rounded-md border px-2 py-1 text-[12px] ${pinned ? 'border-hot/60 bg-hot/10 text-hot' : 'border-line-strong text-soft hover:text-paper'}`}
-        >
-          {pinned ? 'Pinned · unpin (P)' : 'Pin (P)'}
-        </button>
-      )}
-    </div>
-  )
+  const controls = <Controls info={info} pinned={pinned} setPinned={setPinned} showAll={showAll} setShowAll={setShowAll} currentId={current?.id} />
 
   const empty = (
-    <div>
-      <h2 className="text-xl font-semibold text-paper">Hover anything</h2>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-soft">
-        Use the app like a real one: click, type, drag. Point at any piece and its name appears in <span className="text-callout">orange</span>. The full explanation shows up here.
-      </p>
-      <p className="mt-3 text-[13px] text-mute">Keyboard: Tab to a control to name it. Press P to pin.</p>
-    </div>
+    <>
+      <div className="border-b-[8px] border-accent bg-ink px-6 pb-5 pt-5 text-white">
+        <h2 className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em]">Point at anything</h2>
+        <p className="mt-1.5 text-[15px] text-[#c9d1e0]">Its name shows up here.</p>
+      </div>
+      <div className="px-6 py-5 text-[16px] leading-relaxed text-ink">
+        <p>Use the app like a real one: click, type, drag. Every piece you point at gets a sign with its name and stop code, and this board explains it.</p>
+        <p className="mt-3 text-[15px] text-ink-2">Keyboard: Tab to a control to name it. P pins the board.</p>
+      </div>
+    </>
   )
 
   return (
     <>
-      {/* Desktop: sticky column */}
-      <aside className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl border border-line bg-ink-900/95 p-5 xl:block" aria-live="polite">
-        {controls}
-        <div className="mt-4">{info ? <Body info={info} path={current.path} terms={terms} onPick={pick} /> : empty}</div>
+      {/* Desktop: sticky station board */}
+      <aside className="sticky top-[104px] hidden max-h-[calc(100dvh-120px)] flex-col overflow-hidden rounded-xl border-2 border-ink bg-surface xl:flex" aria-live="polite">
+        <div className="min-h-0 overflow-y-auto">
+          {info ? (
+            <>
+              <Board info={info} />
+              <Body info={info} onPick={pick} />
+            </>
+          ) : (
+            empty
+          )}
+        </div>
+        <div className="border-t border-line bg-surface-2 px-6 py-3">{controls}</div>
       </aside>
 
-      {/* Small screens: bottom bar that can expand */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-900/97 px-4 pb-4 pt-3 backdrop-blur xl:hidden" aria-live="polite">
-        <div className="flex items-center justify-between gap-3">
+      {/* Small screens: a bar at the bottom that can expand */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface xl:hidden" aria-live="polite">
+        <div className="flex items-center justify-between gap-3 border-b-[5px] border-accent px-4 py-3">
           <div className="min-w-0">
-            <p className="truncate text-[16px] font-semibold text-callout">{info ? info.term : 'Hover or tap anything'}</p>
-            <p className="truncate text-[12.5px] text-mute">{info ? (info.part ? info.part.definition : info.board.description) : 'Its name will show up here.'}</p>
+            <p className="flex items-center gap-2 truncate text-[16px] font-extrabold text-ink">
+              {info ? info.term : 'Point at or tap anything'}
+              {info?.code && <span className="rounded-[3px] bg-accent px-1.5 font-mono text-[11px] font-medium text-on-accent">{info.code}</span>}
+            </p>
+            <p className="truncate text-[13px] text-ink-2">{info ? (info.part ? info.part.definition : info.board.description) : 'Its name shows up here.'}</p>
           </div>
           {info && (
-            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="shrink-0 rounded-md border border-line-strong px-2.5 py-1 text-[12.5px] text-soft">
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="shrink-0 rounded-full border-2 border-ink px-3 py-1 text-[13px] font-semibold text-ink">
               {open ? 'Less' : 'More'}
             </button>
           )}
         </div>
         {open && info && (
-          <div className="mt-3 max-h-[50vh] overflow-y-auto border-t border-line pt-3">
-            {controls}
-            <div className="mt-3">
-              <Body info={info} path={current.path} terms={terms} onPick={pick} />
-            </div>
+          <div className="max-h-[55vh] overflow-y-auto">
+            <Body info={info} onPick={pick} />
+            <div className="border-t border-line px-6 py-3">{controls}</div>
           </div>
         )}
       </div>
