@@ -13,6 +13,7 @@
   "scripts": {
     "setup": "node server/scripts/check-env.js && npm run migrate:deploy -w server && npm run seed -w server",
     "db:connect": "node server/scripts/set-database.js",
+    "db:vercel": "node server/scripts/print-vercel-env.js",
     "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "db:up": "docker compose up -d db",
     "db:migrate": "npm run migrate -w server",
