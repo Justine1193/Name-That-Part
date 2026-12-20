@@ -1,0 +1,27 @@
+{
+  "name": "name-that-part",
+  "private": true,
+  "type": "module",
+  "description": "Learn the exact words for every part of an app, from the button to the database.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node server/scripts/check-env.js && npm run migrate:deploy -w server && npm run seed -w server",
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
+    "db:check": "npm run check-seed -w server",
+    "db:reset": "npm run reset -w server",
+    "build": "npm run build -w client",
+    "start": "npm start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

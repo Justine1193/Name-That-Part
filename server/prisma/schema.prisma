@@ -1,0 +1,115 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// schema.prisma — the shape of our database.
+//
+// Prisma reads this file and does two things:
+//   1. `prisma migrate dev` turns it into SQL tables in PostgreSQL.
+//   2. `prisma generate` builds a JavaScript client (`@prisma/client`) so the
+//      server can write `prisma.board.findMany()` instead of raw SQL.
+//
+// Naming: in JavaScript we use camelCase (`tellYourAgent`); in the database we
+// use snake_case (`tell_your_agent`). `@map` / `@@map` connect the two names.
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// The five kinds of board. The board type decides which live example is drawn.
+enum BoardType {
+  ui
+  api
+  backend
+  database
+  hosting
+}
+
+enum Difficulty {
+  beginner
+  intermediate
+  advanced
+}
+
+// UI, API, Backend, Database, Hosting & Tools
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String
+  slug        String  @unique
+  description String
+  sortOrder   Int     @default(0) @map("sort_order")
+  boards      Board[] // one category has many boards (one-to-many)
+
+  @@map("categories")
+}
+
+// One topic, e.g. "Slider" or "Users table".
+model Board {
+  id          Int        @id @default(autoincrement())
+  title       String
+  slug        String     @unique // used in the URL: /boards/slider
+  categoryId  Int        @map("category_id") // foreign key → categories.id
+  category    Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  boardType   BoardType  @map("board_type")
+  description String
+  difficulty  Difficulty @default(beginner)
+  isFeatured  Boolean    @default(false) @map("is_featured") // the "full" reference boards
+  sortOrder   Int        @default(0) @map("sort_order")
+  // Data the live example needs (request/response, diagram nodes, tables...).
+  // UI boards leave this empty because their example is a React component.
+  example     Json?      @map("example_json")
+  parts       Part[]
+  variants    Variant[]
+  flows       Flow[]
+
+  @@index([categoryId])
+  @@map("boards")
+}
+
+// One labeled part of a board, e.g. the slider's "Thumb".
+model Part {
+  id               Int     @id @default(autoincrement())
+  boardId          Int     @map("board_id")
+  board            Board   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  key              String  @map("part_key") // matches data-part="..." in the live example
+  term             String
+  definition       String
+  tellYourAgent    String  @map("tell_your_agent")
+  vagueExample     String  @map("vague_example")
+  preciseExample   String  @map("precise_example")
+  x                Float // hotspot position, % from the left of the example
+  y                Float // hotspot position, % from the top of the example
+  measurementLabel String? @map("measurement_label") // e.g. "44 px hit area"
+  sortOrder        Int     @default(0) @map("sort_order")
+
+  @@unique([boardId, key])
+  @@map("parts")
+}
+
+// The same thing in another state: default, hover, disabled, 404...
+model Variant {
+  id          Int    @id @default(autoincrement())
+  boardId     Int    @map("board_id")
+  board       Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  name        String
+  stateKey    String @map("state_key")
+  description String
+  sortOrder   Int    @default(0) @map("sort_order")
+
+  @@unique([boardId, stateKey])
+  @@map("variants")
+}
+
+// A small step-by-step diagram, e.g. browser → API → database.
+model Flow {
+  id      Int    @id @default(autoincrement())
+  boardId Int    @map("board_id")
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  title   String
+  steps   Json   @map("steps_json") // [{ "label": "Browser", "detail": "...", "ms": 20 }]
+
+  @@map("flows")
+}
