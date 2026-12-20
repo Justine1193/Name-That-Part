@@ -3,7 +3,7 @@ import 'dotenv/config' // copies values from .env into process.env
 import { createApp } from './app.js'
 import { prisma } from './db.js'
 
-if (!process.env.DATABASE_URL) {
+if (!process.env.DATABASE_URL && !process.env.POSTGRES_PRISMA_URL) {
   console.error('✗ DATABASE_URL is missing. Copy server/.env.example to server/.env and fill it in.')
   process.exit(1)
 }

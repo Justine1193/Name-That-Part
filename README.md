@@ -227,43 +227,50 @@ The API then also serves the built website from `client/dist`, so one server
 on one port does everything. Run `npm run migrate:deploy -w server` against the
 production database when you deploy.
 
-## 6. Put it online (Vercel + Neon)
+## 6. Put it online (Vercel + Supabase)
 
 Online, Vercel serves the website (`client/dist`) as files, and every `/api/...`
 request runs `api/index.js`: a **serverless function** that starts the same
-Express app only when a request arrives. The database is **Neon** PostgreSQL,
-added from inside Vercel. `vercel.json` and `server/scripts/vercel-build.js`
-do the wiring; on every deploy the build also applies migrations and re-seeds,
-so the online database always matches `seed-data/`.
+Express app only when a request arrives. The database is **Supabase**
+(PostgreSQL). `vercel.json` and `server/scripts/vercel-build.js` do the
+wiring; on every deploy the build applies migrations and re-seeds, so the
+online database always matches `seed-data/`.
 
-**1. Put the code on GitHub.** Create an empty repository at
-<https://github.com/new> (no README, no .gitignore), then from the project folder:
-
-```powershell
-git remote add origin https://github.com/YOUR_NAME/name-that-part.git
-```
-```powershell
-git push -u origin main
-```
-
-(A GitHub sign-in window may open the first time.)
+**1. Code on GitHub.** Already done: <https://github.com/Justine1193/Name-That-Part>.
+Every `git push` to `main` deploys again.
 
 **2. Import it in Vercel.** Sign in at <https://vercel.com> with GitHub →
-**Add New → Project** → pick the repository → leave the settings as they are
-(`vercel.json` sets the build) → **Deploy**. The first deploy has no database
-yet, so the pages load but show an error. That is expected.
+**Add New → Project** → pick **Name-That-Part** → leave the settings → **Deploy**.
+Without a database the pages load but show an error. That is expected.
 
-**3. Add the database.** In the Vercel project: **Storage → Create Database →
-Neon (Serverless Postgres)** → create it and **connect it to the project** (all
-environments). Vercel adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` for you.
+**3. Add Supabase.** In the Vercel project: **Storage → Create Database →
+Supabase** → create it (pick a region near your visitors) and **connect it to
+the project** for all environments. Vercel adds `POSTGRES_PRISMA_URL` (for the
+app) and `POSTGRES_URL_NON_POOLING` (for migrations); the code reads both.
 
-**4. Deploy again.** **Deployments →** the latest one **→ ⋯ → Redeploy**. The
-build log shows "Apply database migrations" and "Seeded 5 categories, 39 boards".
+> Already connected a Neon database before? Remove it first (Storage → Neon →
+> disconnect), otherwise its `DATABASE_URL` is used instead of Supabase.
 
-**5. Check it.** Open `https://YOUR-PROJECT.vercel.app/api/health`: it should say
-`"database":"up"`. Then open the site itself.
+**4. Deploy again.** **Deployments →** latest **→ ⋯ → Redeploy**. The build log
+shows "Apply database migrations" and "Seeded 5 categories, 39 boards".
 
-After that, every `git push` to `main` deploys automatically.
+**5. Check it.** `https://YOUR-PROJECT.vercel.app/api/health` should say
+`"database":"up"`. In Supabase's **Table Editor** you will see the tables.
+
+**Security note.** Supabase puts every table on a public web API. Migration
+`enable_row_level_security` turns on Row Level Security with no rules, so that
+API can read and change nothing. Only our server (the table owner) can.
+
+**Without the Vercel integration** (a project made at supabase.com): click
+**Connect** in Supabase and add two variables in Vercel → Settings →
+Environment Variables:
+
+- `DATABASE_URL` = the **Transaction pooler** address (port 6543)
+- `DATABASE_URL_UNPOOLED` = the **Session pooler** address (port 5432)
+
+**Use Supabase on your computer too** (no local PostgreSQL needed): put the
+Session pooler address (port 5432) as `DATABASE_URL` in `server/.env`, then
+`npm run setup` and `npm run dev`.
 
 ## Troubleshooting
 
