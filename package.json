@@ -20,7 +20,8 @@
     "db:seed": "npm run seed -w server",
     "db:check": "npm run check-seed -w server",
     "db:reset": "npm run reset -w server",
-    "build": "npm run build -w client",
+    "build": "npm run ext:build && npm run build -w client",
+    "ext:build": "node extension/scripts/build.js",
     "start": "npm start -w server"
   },
   "devDependencies": {

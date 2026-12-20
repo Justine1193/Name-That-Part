@@ -19,6 +19,9 @@ ready-to-copy **"Tell your agent"** instruction, and a **vague vs precise**
 example. "Show all names" labels every part of the component you are on.
 There is also a Quiz. No accounts: quiz scores stay in your browser.
 
+**Browser extension.** The same hover signs work on any website: see
+[extension/README.md](extension/README.md) to install it in Chrome or Edge.
+
 ---
 
 ## 1. Setup
@@ -96,6 +99,7 @@ Stop with `Ctrl + C`.
 | `npm run db:up` | Starts PostgreSQL in Docker |
 | `npm run build` | Builds the website for production into `client/dist` |
 | `npm start` | Runs the API; with `NODE_ENV=production` it also serves `client/dist` |
+| `npm run ext:build` | Copies the Frontend terms into the browser extension (run after changing `server/seed-data/ui.js`) |
 
 ---
 

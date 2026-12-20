@@ -117,6 +117,17 @@ export default function Layout() {
           </Link>
           <LineMap current={current} />
           <NavLink
+            to="/extension"
+            className={({ isActive }) =>
+              `hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5 text-[15px] font-extrabold text-ink underline-offset-[6px] decoration-accent decoration-[3px] hover:underline md:inline-flex ${isActive ? 'underline' : ''}`
+            }
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" />
+            </svg>
+            Extension
+          </NavLink>
+          <NavLink
             to="/quiz"
             className={({ isActive }) =>
               `shrink-0 rounded-full border-2 border-ink px-4 py-1.5 text-[15px] font-extrabold transition-colors ${isActive ? 'bg-ink text-surface' : 'text-ink hover:bg-ink hover:text-surface'}`

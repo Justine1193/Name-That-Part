@@ -4,7 +4,8 @@
 //  1. prisma generate   builds the database client
 //  2. migrate + seed    makes the online database match schema.prisma and
 //                       seed-data/ (safe to repeat on every deploy)
-//  3. vite build        builds the website into client/dist
+//  3. extension zip     packs the browser extension for the /extension page
+//  4. vite build        builds the website into client/dist
 //
 // Migrations need a DIRECT (not pooled) database address: DATABASE_URL_UNPOOLED,
 // DIRECT_URL or POSTGRES_URL_NON_POOLING. The app itself uses the pooled one.
@@ -39,4 +40,5 @@ if (runtimeUrl) {
   console.warn('\n⚠ No database is connected (DATABASE_URL / POSTGRES_PRISMA_URL not set), so the database was not updated. Connect a database in Vercel and redeploy.')
 }
 
+run('Pack the browser extension', 'node', ['extension/scripts/build.js'], { cwd: root })
 run('Build the website', 'npm', ['run', 'build', '-w', 'client'], { cwd: root })

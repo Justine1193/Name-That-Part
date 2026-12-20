@@ -191,6 +191,7 @@ unread count. It already exists as a part of the sidebar board; for something ne
    For something that pops up over the page (like a menu), also add
    `data-layer=""` to its outer element so things underneath are ignored.
 3. `npm run db:seed`, refresh, and hover it.
+4. `npm run ext:build` so the browser extension uses the new words too.
 
 ## Checklist
 
@@ -198,3 +199,4 @@ unread count. It already exists as a part of the sidebar board; for something ne
 - [ ] `npm run db:seed` lists your board with a ✓
 - [ ] Hovering each part shows its name (try every "Try:" scenario)
 - [ ] The tooltip text reads well out loud to a beginner
+- [ ] For a Frontend board: `npm run ext:build`, then reload the extension
