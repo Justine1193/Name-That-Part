@@ -8,6 +8,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { useState } from 'react'
 import Stage from '../components/board/Stage.jsx'
+import OneAtATime from '../components/layout/OneAtATime.jsx'
 import ApiPanel from '../examples/renderers/ApiPanel.jsx'
 import FlowDiagram from '../examples/renderers/FlowDiagram.jsx'
 import TableQuery from '../examples/renderers/TableQuery.jsx'
@@ -64,23 +65,32 @@ function SystemPanel({ board, featured }) {
 }
 
 const ICONS = {
+  compare: 'M2 3h5v10H2zM9 3h5v10H9zM4.5 6v4M11.5 6v4',
   table: 'M1.5 2.5h13v11h-13zM1.5 6h13M1.5 9.5h13M6 6v7.5',
   braces: 'M5.5 2.5C4 2.5 4 3.5 4 5s-.5 2.5-2 3c1.5.5 2 1.5 2 3s0 2.5 1.5 2.5M10.5 2.5c1.5 0 1.5 1 1.5 2.5s.5 2.5 2 3c-1.5.5-2 1.5-2 3s0 2.5-1.5 2.5',
 }
 
-// A layer split into tabs (see LAYER_GROUPS in layers.js): the featured board
-// first, highlighted, then one tab per group so only a few boards show at once.
-function GroupedScreen({ boards, groups }) {
-  const [tab, setTab] = useState(groups.tabs[0].id)
-  const bySlug = Object.fromEntries(boards.map((b) => [b.slug, b]))
-  const featured = bySlug[groups.featured]
-  const current = groups.tabs.find((t) => t.id === tab)
-  return (
-    <div className="grid gap-6">
-      {featured && <SystemPanel board={featured} featured />}
+// Boards one at a time (see OneAtATime): a row of board names on top, one
+// working panel, Previous / Next below. A single board shows on its own.
+function Boards({ list, featured }) {
+  if (list.length === 1) return <SystemPanel board={list[0]} featured={featured} />
+  return <OneAtATime label="Boards" items={list.map((b) => ({ id: b.slug, label: b.title, render: () => <SystemPanel board={b} /> }))} />
+}
 
-      <div role="tablist" aria-label="Kinds of database" className="mt-2 grid overflow-hidden rounded-xl border-2 border-ink sm:grid-cols-2">
-        {groups.tabs.map((t, i) => {
+// A layer split into tabs (see LAYER_GROUPS in layers.js). The featured board
+// is the first tab, marked "Start here"; then one tab per group.
+function GroupedScreen({ boards, groups }) {
+  const bySlug = Object.fromEntries(boards.map((b) => [b.slug, b]))
+  const tabs = [
+    ...(bySlug[groups.featured] ? [{ id: 'start', label: bySlug[groups.featured].title, icon: 'compare', intro: 'Start here: the big difference, side by side.', boards: [groups.featured], featured: true }] : []),
+    ...groups.tabs,
+  ]
+  const [tab, setTab] = useState(tabs[0].id)
+  const current = tabs.find((t) => t.id === tab)
+  return (
+    <div className="grid gap-5">
+      <div role="tablist" aria-label="Kinds of database" className={`grid overflow-hidden rounded-xl border-2 border-ink ${tabs.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
+        {tabs.map((t, i) => {
           const on = t.id === tab
           const count = t.boards.filter((s) => bySlug[s]).length
           return (
@@ -92,25 +102,25 @@ function GroupedScreen({ boards, groups }) {
               aria-selected={on}
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id)}
-              className={`flex items-start gap-3 px-5 py-4 text-left transition-colors ${i > 0 ? 'border-t-2 border-ink sm:border-l-2 sm:border-t-0' : ''} ${on ? 'bg-ink text-surface' : 'bg-surface text-ink hover:bg-surface-2'}`}
+              className={`flex items-start gap-3 px-5 py-4 text-left transition-colors ${i > 0 ? 'border-t-2 border-ink md:border-l-2 md:border-t-0' : ''} ${on ? 'bg-ink text-surface' : 'bg-surface text-ink hover:bg-surface-2'}`}
             >
               <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-accent-soft' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={ICONS[t.icon]} />
               </svg>
               <span>
-                <span className="flex items-baseline gap-2">
-                  <span className="text-[24px] font-extrabold leading-none">{t.label}</span>
-                  <span className={`text-[13px] font-semibold ${on ? 'text-[#c9d1e0]' : 'text-mute'}`}>{count} boards</span>
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[20px] font-extrabold leading-tight">{t.label}</span>
+                  {!t.featured && <span className={`text-[13px] font-semibold ${on ? 'text-[#c9d1e0]' : 'text-mute'}`}>{count} boards</span>}
                 </span>
-                <span className={`mt-1.5 block text-[15px] leading-snug ${on ? 'text-[#c9d1e0]' : 'text-ink-2'}`}>{t.intro}</span>
+                <span className={`mt-1 block text-[15px] leading-snug ${on ? 'text-[#c9d1e0]' : 'text-ink-2'}`}>{t.intro}</span>
               </span>
             </button>
           )
         })}
       </div>
 
-      <div id={`panel-${current.id}`} role="tabpanel" aria-labelledby={`tab-${current.id}`} className="grid gap-6">
-        {current.boards.map((s) => bySlug[s] && <SystemPanel key={s} board={bySlug[s]} />)}
+      <div id={`panel-${current.id}`} role="tabpanel" aria-labelledby={`tab-${current.id}`}>
+        <Boards key={current.id} list={current.boards.map((s) => bySlug[s]).filter(Boolean)} featured={current.featured} />
       </div>
     </div>
   )
@@ -118,11 +128,5 @@ function GroupedScreen({ boards, groups }) {
 
 export default function SystemScreen({ boards, groups }) {
   if (groups) return <GroupedScreen boards={boards} groups={groups} />
-  return (
-    <div className="grid gap-6">
-      {boards.map((b) => (
-        <SystemPanel key={b.slug} board={b} />
-      ))}
-    </div>
-  )
+  return <Boards list={boards} />
 }

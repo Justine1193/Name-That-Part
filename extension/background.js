@@ -6,7 +6,7 @@
 // a page when you click: it asks for "activeTab", not for every website, so
 // it can't read pages in the background.
 // ─────────────────────────────────────────────────────────────────────────────
-const FILES = ['terms.js', 'glossary.js', 'fonts.js', 'guess.js', 'content.js']
+const FILES = ['terms.js', 'glossary.js', 'fonts.js', 'guess.js', 'codename.js', 'content.js']
 
 function showState(tabId, on) {
   chrome.action.setBadgeText({ tabId, text: on ? 'ON' : '' })
@@ -26,6 +26,8 @@ async function toggle(tab) {
       func: () => (typeof window.__ntpToggle === 'function' ? window.__ntpToggle() : 'missing'),
     })
     if (result !== 'missing') return showState(tab.id, result)
+    // bridge.js runs inside the page itself, to read React/Vue component names.
+    await chrome.scripting.executeScript({ target, files: ['bridge.js'], world: 'MAIN' }).catch(() => {})
     await chrome.scripting.executeScript({ target, files: FILES })
     showState(tab.id, true)
   } catch {

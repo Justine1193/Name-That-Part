@@ -91,7 +91,7 @@ export default function FrontendApp() {
       </div>
 
       <div className={`mx-auto transition-[max-width] duration-300 ${device === 'phone' ? 'max-w-[390px]' : 'max-w-[1400px]'}`}>
-        <div ref={frameRef} className="@container relative scroll-mt-28 overflow-clip rounded-xl border-2 border-ink bg-surface">
+        <div ref={frameRef} className="@container relative flex h-[min(860px,calc(100dvh-170px))] min-h-[520px] scroll-mt-28 flex-col overflow-clip rounded-xl border-2 border-ink bg-surface">
           {/* fake browser bar, just decoration */}
           <div className="flex h-9 items-center gap-2 border-b border-line bg-surface px-3" aria-hidden="true">
             <span className="flex gap-1.5">
@@ -104,9 +104,10 @@ export default function FrontendApp() {
 
           <Navbar links={['Overview', 'Products', 'Orders', 'Customers']} current={page} onNavigate={navigate} onCta={() => showToast({ kind: 'info', message: 'Upgrade is just for show in this demo.' })} />
 
-          <div className="flex">
+          {/* the app scrolls inside its window, like a real browser tab */}
+          <div className="flex min-h-0 flex-1">
             <Sidebar items={['Overview', 'Products', 'Orders', 'Customers', 'Settings']} current={page} onNavigate={navigate} badges={{ Orders: pendingOrders + cart }} />
-            <main key={page} className="min-w-0 flex-1 px-4 py-5 @3xl:px-6">
+            <main key={page} className="min-w-0 flex-1 overflow-y-auto px-4 py-5 @3xl:px-6">
               {pages[page]}
             </main>
           </div>

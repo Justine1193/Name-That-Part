@@ -61,7 +61,7 @@ export default function LandingPage() {
       </div>
 
       <div className={`mx-auto transition-[max-width] duration-300 ${device === 'phone' ? 'max-w-[390px]' : 'max-w-[1400px]'}`}>
-        <div ref={frameRef} className="@container relative scroll-mt-28 overflow-clip rounded-xl border-2 border-ink bg-surface">
+        <div ref={frameRef} className="@container relative flex h-[min(860px,calc(100dvh-170px))] min-h-[520px] scroll-mt-28 flex-col overflow-clip rounded-xl border-2 border-ink bg-surface">
           <div className="flex h-9 items-center gap-2 border-b border-line bg-surface px-3" aria-hidden="true">
             <span className="flex gap-1.5">
               <span className="size-2.5 rounded-full bg-line-strong" />
@@ -71,7 +71,8 @@ export default function LandingPage() {
             <span className="mx-auto w-full max-w-xs truncate rounded-md bg-ground px-3 py-0.5 text-center font-mono text-[11px] text-mute">shopco.com</span>
           </div>
 
-          <div className="relative">
+          {/* the page scrolls inside its window, like a real browser tab */}
+          <div className="relative min-h-0 flex-1 overflow-y-auto">
             {/* The fold: what shows before anyone scrolls. */}
             {guides && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-accent" style={{ top: fold }} />}
             <span

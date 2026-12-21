@@ -25,7 +25,7 @@ extension's card in `chrome://extensions`, then reload the website.
 | Click the toolbar button (or **Alt+Shift+N**) | Turns it on for this tab. The button shows a red **ON**. |
 | Point at anything | A sign names it. The card in the corner says what it is. **Why this name** explains the guess. |
 | **Tab** | Names whatever the keyboard reaches. |
-| **P** | Pins the card: it stops following the pointer and shows the **Tell your agent** prompt with Copy. P again unpins. |
+| **P** | Pins the card: it stops following the pointer and shows **Tell your agent**: one block with the part's name, a unique CSS selector, its React/Vue component (and file, when the site shares it), its HTML tag and the suggested change. One Copy gives your AI agent everything. P again unpins. |
 | **Esc**, the × or the button again | Turns it off. Opening another page turns it off too. |
 
 If **Alt+Shift+N** does nothing, set a shortcut yourself at
@@ -42,6 +42,9 @@ How to read the sign:
   *Primary CTA*, *Pricing table*, *Testimonial* or *Site footer*. **Navy,
   no code**: an everyday web word the app doesn't teach yet.
 - **component** means the whole thing (the whole navbar), not one part of it.
+- **The small code line** under the name, like `a.btn-primary  <Hero> › <Button>`, is
+  where the part lives in the code: a short CSS name, and on React or Vue sites
+  the components around it.
 - **guess** (and a dashed outline) means the name comes from class names or
   shape, not from the HTML itself. It is usually right, but check it.
 
@@ -66,6 +69,8 @@ The files run in this order when you click the button:
 | `glossary.js` | Everyday web words that aren't boards in the app yet (Heading, Card, Table…). Written by hand. |
 | `fonts.js` | The Overpass font, packed into the file so it works on every site. **Generated**. |
 | `guess.js` | Looks at what you're pointing at and decides its name (see below). |
+| `codename.js` | Works out where the part lives in the code: a CSS selector that matches only that element, a short code name and its HTML tag. |
+| `bridge.js` | Runs inside the page itself (Chrome's "main world") to read React or Vue component names, which the extension's own script can't see. It only reads. |
 | `content.js` | Draws the outline, the sign and the board. |
 
 **Why it has to guess.** In the app, every piece carries a label

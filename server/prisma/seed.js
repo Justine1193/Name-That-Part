@@ -89,6 +89,9 @@ async function main() {
 
   // 4. Remove boards that were deleted from the seed files.
   const removed = await prisma.board.deleteMany({ where: { slug: { notIn: boards.map((b) => b.slug) } } })
+  // 5. Remove categories (lines) that were deleted from the seed files.
+  const oldLines = await prisma.category.deleteMany({ where: { slug: { notIn: categories.map((c) => c.slug) } } })
+  if (oldLines.count) console.log(`  (removed ${oldLines.count} old categor${oldLines.count === 1 ? 'y' : 'ies'})`)
   const partCount = boards.reduce((n, b) => n + b.parts.length, 0)
   console.log(`\n✓ Seeded ${categories.length} categories, ${boards.length} boards, ${partCount} parts.`)
   if (removed.count) console.log(`  (removed ${removed.count} old board(s))`)

@@ -50,11 +50,14 @@
     .outline { position: fixed; border-radius: 5px; outline: 3px solid var(--line);
       box-shadow: 0 0 0 6px color-mix(in oklab, var(--line) 16%, transparent); display: none; }
     .outline.guess { outline-style: dashed; }
-    .sign { position: fixed; display: none; align-items: center; gap: 8px; white-space: nowrap;
+    .sign { position: fixed; display: none; flex-direction: column; align-items: flex-start; gap: 1px; white-space: nowrap;
       background: var(--line); color: #fff; border-radius: 6px; padding: 4px 6px 4px 10px;
       box-shadow: 0 4px 10px rgb(20 33 61 / 0.22); }
     .sign .name { font-size: 15px; font-weight: 800; line-height: 1.25; }
     .sign .subj { font-size: 13px; font-weight: 600; line-height: 1.25; opacity: 0.92; }
+    .sign .row { display: flex; align-items: center; gap: 8px; }
+    .sign .codeline { font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 500; opacity: 0.9;
+      max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
     .chip { font-size: 11px; line-height: 1.35; border-radius: 3px; padding: 1px 6px; font-weight: 600; }
     .chip.code { background: #fff; color: var(--line-ink); font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-weight: 500; }
     .chip.kind { border: 1px solid rgb(255 255 255 / 0.7); }
@@ -97,7 +100,13 @@
     .copy { all: unset; cursor: pointer; font-size: 13px; font-weight: 800; border: 2px solid #14213d; border-radius: 6px;
       padding: 1px 10px; background: #fff; }
     .copy:hover { background: #14213d; color: #fff; }
-    .atext { margin: 6px 0 0; font-size: 15px; }
+    .atext { margin: 6px 0 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap;
+      font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-weight: 500; }
+    .codebox { margin: 10px 0 0; padding: 8px 10px; border: 1px solid #d5dae1; border-radius: 6px; background: #f7f8fa; }
+    .codebox h3 { margin: 0 0 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #5a6478; }
+    .coderow { display: grid; grid-template-columns: 74px 1fr; gap: 6px; margin-top: 3px; font-size: 13px; }
+    .coderow b { font-weight: 600; color: #5a6478; }
+    .coderow code { font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-size: 12px; color: #14213d; word-break: break-all; }
     .pf { display: flex; gap: 14px; border-top: 1px solid #d5dae1; padding: 7px 14px; font-size: 13px; color: #5a6478; }
     kbd { font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 500; color: #14213d;
       border: 1px solid #b9c1cc; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
@@ -141,11 +150,14 @@
     const outline = el('div', 'outline', root)
     const post = el('span', 'post', root)
     const sign = el('div', 'sign', root)
-    const signName = el('span', 'name', sign)
-    const signSubj = el('span', 'subj', sign)
-    const signCode = el('span', 'chip code', sign)
-    const signKind = el('span', 'chip kind', sign)
-    const signGuess = el('span', 'chip guess', sign, 'guess')
+    const signRow = el('div', 'row', sign)
+    const signName = el('span', 'name', signRow)
+    const signSubj = el('span', 'subj', signRow)
+    const signCode = el('span', 'chip code', signRow)
+    const signKind = el('span', 'chip kind', signRow)
+    const signGuess = el('span', 'chip guess', signRow, 'guess')
+    // the part's code name, so it can be found in the code: a.btn-primary
+    const signCodeName = el('span', 'codeline', sign)
 
     const panel = el('aside', 'panel', root)
     panel.setAttribute('aria-live', 'polite')
@@ -166,6 +178,18 @@
     const pCode = el('span', 'pcode', titleRow)
     const pCtx = el('p', 'pctx', body)
     const pDef = el('p', 'pdef', body, 'Move the pointer over any part of this page. A sign names it, and this card says what it is.')
+    // In the code: where an agent finds this exact element.
+    const codeBox = el('div', 'codebox', body)
+    el('h3', '', codeBox, 'In the code')
+    const codeRow = (label) => {
+      const row = el('div', 'coderow', codeBox)
+      el('b', '', row, label)
+      return [row, el('code', '', row)]
+    }
+    const [, codeSelector] = codeRow('Selector')
+    const [componentRow, codeComponent] = codeRow('Component')
+    const [fileRow, codeFile] = codeRow('File')
+    const [, codeHtml] = codeRow('HTML')
     const agent = el('div', 'agent', body)
     const ah = el('div', 'ah', agent)
     el('h3', '', ah, 'Tell your agent')
@@ -193,11 +217,12 @@
     offHint.appendChild(document.createTextNode('turn off'))
 
     agent.hidden = true
+    codeBox.hidden = true
     more.hidden = true
     pCode.hidden = true
     pCtx.hidden = true
     hint.hidden = true
-    ui = { root, roundel, signSubj, pSubj, where, whereText, outline, post, sign, signName, signCode, signKind, signGuess, panel, state, pTerm, pCode, pCtx, pDef, more, clue, best, clueText, partList, agent, aText, copy, hint, pinWord }
+    ui = { signCodeName, codeBox, codeSelector, componentRow, codeComponent, fileRow, codeFile, codeHtml, root, roundel, signSubj, pSubj, where, whereText, outline, post, sign, signName, signCode, signKind, signGuess, panel, state, pTerm, pCode, pCtx, pDef, more, clue, best, clueText, partList, agent, aText, copy, hint, pinWord }
     document.documentElement.appendChild(host)
   }
 
@@ -235,6 +260,8 @@
     if (!result || !result.el) return clear()
     const info = terms[result.id] || terms['g:container']
     const changed = !current || current.info.id !== info.id || current.el !== result.el
+    if (changed) result.code = globalThis.NTP_code?.(result.el) ?? null
+    else result.code = current.result.code
     current = { info, el: result.el, result }
     if (changed) {
       fillSign(info, result)
@@ -271,6 +298,12 @@
     ui.signKind.hidden = info.kind !== 'component'
     ui.signGuess.hidden = result.sure
     ui.outline.classList.toggle('guess', !result.sure)
+    const code = result.code
+    const comp = code?.component
+    // the nearest two components read best: <Hero> › <Section>
+    const near = comp ? comp.names.slice(-2).map((n) => `<${n}>`).join(' › ') : ''
+    ui.signCodeName.textContent = code ? (near ? `${code.short}   ${near}` : code.short) : ''
+    ui.signCodeName.hidden = !code
   }
 
 // Each layer keeps its own line colour, like the website: Frontend parts
@@ -311,16 +344,34 @@
     ui.partList.hidden = info.kind !== 'component'
     if (info.kind === 'component') ui.partList.textContent = `Its parts: ${info.board.parts.map((p) => p.term).join(', ')}.`
 
-    ui.aText.textContent = info.agent || ''
+    const code = result.code
+    const comp = code?.component
+    ui.codeBox.hidden = !code
+    if (code) {
+      ui.codeSelector.textContent = code.selector
+      ui.componentRow.hidden = !comp
+      ui.codeComponent.textContent = comp ? `${comp.framework}: ${comp.names.join(' › ')}` : ''
+      ui.fileRow.hidden = !comp?.file
+      ui.codeFile.textContent = comp?.file || ''
+      ui.codeHtml.textContent = code.html
+    }
+    // One block with everything an AI agent needs to find and change it.
+    const lines = [
+      `Part: ${info.term}${info.code ? ` (${info.code})` : ''}${result.subject ? ` "${result.subject}"` : ''}`,
+      code && `Selector: ${code.selector}`,
+      comp && `Component: ${comp.names.join(' > ')}${comp.file ? ` (${comp.file})` : ''}`,
+      code && `HTML: ${code.html}`,
+      `Change: ${info.agent || 'describe what to change here'}`,
+    ].filter(Boolean)
+    ui.aText.textContent = lines.join('\n')
     showPinned()
   }
 
   // Pinned: the prompt and Copy. Not pinned: one line that says how to get them.
   function showPinned() {
-    const hasAgent = !!current?.info.agent
-    ui.agent.hidden = !pinned || !hasAgent
+    ui.agent.hidden = !pinned || !current
     ui.hint.hidden = pinned || !current
-    ui.hint.textContent = hasAgent ? 'Press P to pin this card and copy the prompt.' : 'Press P to pin this card.'
+    ui.hint.textContent = 'Press P to pin this card and copy everything your agent needs.'
   }
 
   // The sign unrolls from its post, like in the app (skipped for reduced motion).

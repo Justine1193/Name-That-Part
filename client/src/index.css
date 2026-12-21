@@ -108,3 +108,19 @@ a {
   .sweep { animation: none !important; }
   * { scroll-behavior: auto !important; }
 }
+
+/* The header logo: its stop rides back along the line and returns. */
+@keyframes mark-ride {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(-14px); }
+  80% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
+.mark-link:hover .mark-ring,
+.mark-link:focus-visible .mark-ring {
+  animation: mark-ride 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark-link:hover .mark-ring,
+  .mark-link:focus-visible .mark-ring { animation: none; }
+}

@@ -9,8 +9,49 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Name That Part</title>
+    <!-- Preloader: drawn with plain HTML and CSS so it shows before the app's
+         code has loaded. main.jsx fades it out when the app is ready. -->
+    <style>
+      #preloader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #f2f4f6;
+        transition: opacity 450ms ease, visibility 450ms; }
+      #preloader.done { opacity: 0; visibility: hidden; }
+      .pl-box { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+      .pl-mark { position: relative; width: 220px; height: 34px; }
+      /* the line: the six layers' colours, drawn from left to right */
+      .pl-line { position: absolute; inset: 12px 0 auto; height: 10px; display: flex; border-radius: 99px; overflow: hidden;
+        animation: pl-draw 800ms cubic-bezier(.65,0,.35,1) both; }
+      .pl-line i { flex: 1; }
+      /* the stop: rides along the line and settles where the logo has it */
+      .pl-ring { position: absolute; top: 0; left: 0; width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+        background: #fff; border: 7px solid #14213d; box-shadow: 0 0 0 4px #f2f4f6;
+        animation: pl-ride 1100ms cubic-bezier(.65,0,.35,1) 150ms both, pl-wait 1400ms ease-in-out 1400ms infinite; }
+      .pl-word { font: 800 20px/1 Overpass, system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: -0.01em; color: #14213d;
+        animation: pl-show 400ms ease 900ms both; }
+      @keyframes pl-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+      @keyframes pl-ride {
+        0% { transform: translateX(0) scale(.5); opacity: 0; }
+        18% { transform: translateX(0) scale(1); opacity: 1; }
+        88% { transform: translateX(134px); }
+        100% { transform: translateX(126px); }
+      }
+      @keyframes pl-wait { 0%, 100% { transform: translateX(126px) scale(1); } 50% { transform: translateX(126px) scale(.88); } }
+      @keyframes pl-show { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pl-line, .pl-word { animation: none; }
+        .pl-ring { animation: none; transform: translateX(126px); }
+      }
+    </style>
   </head>
   <body>
+    <div id="preloader" role="status" aria-label="Loading Name That Part">
+      <div class="pl-box" aria-hidden="true">
+        <div class="pl-mark">
+          <div class="pl-line"><i style="background:#c42e7a"></i><i style="background:#e3412b"></i><i style="background:#1f5fd6"></i><i style="background:#118a4f"></i><i style="background:#7a3fb0"></i><i style="background:#e9a21a"></i></div>
+          <div class="pl-ring"></div>
+        </div>
+        <div class="pl-word">Name That Part</div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

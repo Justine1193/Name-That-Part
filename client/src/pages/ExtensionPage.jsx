@@ -6,6 +6,7 @@ import CopyButton from '../components/board/CopyButton.jsx'
 import Sep from '../components/layout/Sep.jsx'
 import { LAYERS, applyLineColors } from '../layers/layers.js'
 import manifest from '../../../extension/manifest.json'
+import ExtensionDemo from '../components/ExtensionDemo.jsx'
 
 const ZIP = '/downloads/name-that-part-extension.zip'
 
@@ -19,52 +20,6 @@ function Sign({ name, quote, code, kind, guess }) {
       {kind && <span className="rounded-[3px] border border-white/70 px-1.5 py-px text-[11px] font-semibold">component</span>}
       {guess && <span className="rounded-[3px] border border-dashed border-white/85 px-1.5 py-px text-[11px] font-semibold">guess</span>}
     </span>
-  )
-}
-
-function Preview() {
-  return (
-    <figure className="min-w-0">
-      <div aria-hidden="true" className="overflow-hidden rounded-xl border-2 border-ink bg-surface shadow-[0_10px_30px_rgb(20_33_61/0.12)]">
-        <div className="flex items-center gap-1.5 border-b-2 border-ink bg-surface-3 px-3 py-2">
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="size-2.5 rounded-full bg-line-strong" />
-          <span className="ml-3 truncate rounded-full bg-surface px-3 py-0.5 font-mono text-[11px] text-mute">any-website.com</span>
-          <span className="ml-auto grid size-6 place-items-center rounded-[5px] bg-ink">
-            <svg viewBox="0 0 40 24" className="w-4"><rect y="9" width="40" height="6" rx="3" fill="#e3412b" /><circle cx="26" cy="12" r="7" fill="#fff" /></svg>
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
-          <span className="size-7 rounded-full bg-[#1f5fd6]" />
-          <div className="flex gap-6 text-[14px] text-ink-2">
-            <span className="relative font-semibold text-ink">
-              Home
-              <span className="pointer-events-none absolute -inset-x-2.5 -inset-y-1.5 rounded-[5px] outline-[3px] outline-accent shadow-[0_0_0_6px_color-mix(in_oklab,var(--color-accent)_16%,transparent)] [outline-style:solid]" />
-            </span>
-            <span>Shop</span>
-            <span>Help</span>
-          </div>
-          <span className="rounded-full bg-[#1f5fd6] px-3 py-1 text-[13px] font-semibold text-white">Sign up</span>
-        </div>
-        <div className="relative h-[210px] px-4 pt-14">
-          <div className="absolute left-1/2 top-2 -translate-x-[62%]">
-            <span className="ml-3 block h-3 w-[3px] bg-accent" />
-            <Sign name="Active link" quote="Home" code="F-61" />
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="rounded-lg border border-line p-2.5">
-                <div className="h-12 rounded bg-fill" />
-                <div className="mt-2 h-2 w-3/4 rounded bg-fill" />
-                <div className="mt-1.5 h-2 w-1/2 rounded bg-fill" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <figcaption className="mt-2 text-[13px] text-mute">Pointing at a link in a website's top bar. The red sign and outline are drawn by the extension.</figcaption>
-    </figure>
   )
 }
 
@@ -139,7 +94,7 @@ export default function ExtensionPage() {
             <span className="text-[13px] text-mute">.zip file<Sep />about 190 KB<Sep />no account</span>
           </div>
         </div>
-        <Preview />
+        <ExtensionDemo />
       </header>
 
       <Section title="Install it in 5 steps">
@@ -175,6 +130,13 @@ export default function ExtensionPage() {
             <li className="grid gap-1.5">
               <span><Sign name="Input field" quote="Email" code="F-16" /></span>
               <span><b className="text-ink">F-16</b> is a stop in this app. <b className="text-ink">“Email”</b> is that piece's own label on the site.</span>
+            </li>
+            <li className="grid gap-1.5">
+              <span className="inline-flex flex-col items-start gap-px rounded-[6px] bg-[#c42e7a] px-2.5 py-1 text-white shadow-[0_4px_10px_rgb(20_33_61/0.22)]">
+                <span className="text-[15px] font-extrabold leading-tight">Primary CTA</span>
+                <span className="font-mono text-[11px] opacity-90">a.btn-primary   &lt;Hero&gt; › &lt;Button&gt;</span>
+              </span>
+              <span>The small line is <b className="text-ink">where it lives in the code</b>: a short CSS name and, on React or Vue sites, the components around it. Pin the card (P) to copy everything for your AI agent.</span>
             </li>
             <li className="grid gap-1.5">
               <span><Sign name="Navbar" kind /></span>

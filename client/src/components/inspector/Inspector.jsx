@@ -246,6 +246,13 @@ function Overlay() {
   const info = terms[hover.id]
   const board = info.board
   const box = hover.el.getBoundingClientRect()
+  // Inside a window that scrolls (Shopco, the landing page), a part scrolled
+  // out of that window is hidden, so its sign must not float outside it.
+  const scroller = hover.el.parentElement?.closest('.overflow-y-auto')
+  if (scroller) {
+    const view = scroller.getBoundingClientRect()
+    if (box.bottom < view.top + 4 || box.top > view.bottom - 4) return null
+  }
 
   // "Show all names": every named part of the same component gets a small tag.
   const siblings =
