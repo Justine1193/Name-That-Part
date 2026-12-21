@@ -17,6 +17,94 @@
 
 export default [
   // ═══════════════════════════════════════════════════════════════════════════
+  // SQL and NoSQL: the same data stored two ways, then two kinds of NoSQL.
+  // collections / stores are drawn by client/src/examples/renderers/Documents.jsx
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    slug: 'sql-vs-nosql',
+    title: 'SQL vs NoSQL',
+    type: 'database',
+    difficulty: 'beginner',
+    featured: true,
+    description: 'The same user and orders stored two ways: in SQL tables linked by keys, and in one NoSQL document with the orders inside it.',
+    example: {
+      size: [860, 620],
+      runLabel: 'Run',
+      tables: [
+        {
+          name: 'users', x: 100, y: 24, part: 'sql_database', typesPart: 'fixed_schema',
+          columns: [
+            { name: 'id', type: 'serial', pk: true },
+            { name: 'name', type: 'text' },
+            { name: 'email', type: 'text' },
+          ],
+          rows: [
+            [1, 'Ana Cruz', 'ana@mail.com'],
+            [2, 'Ben Ito', 'ben@mail.com'],
+          ],
+        },
+        {
+          name: 'orders', x: 100, y: 186,
+          columns: [
+            { name: 'id', type: 'serial', pk: true },
+            { name: 'user_id', type: 'int', fk: true },
+            { name: 'item', type: 'text' },
+            { name: 'total', type: 'int' },
+          ],
+          rows: [
+            [10, 1, 'Mug', 24],
+            [11, 1, 'Lamp', 48],
+          ],
+        },
+      ],
+      relations: [{ from: 'orders.user_id', to: 'users.id', label: 'user_id', part: 'join' }],
+      collections: [
+        {
+          name: 'users', x: 464, y: 24, w: 372, part: 'nosql_database',
+          marks: { orders: 'embedding' },
+          docPart: { index: 1, part: 'flexible_schema' },
+          docs: [
+            { _id: 1, name: 'Ana Cruz', email: 'ana@mail.com', orders: [{ item: 'Mug', total: 24 }, { item: 'Lamp', total: 48 }] },
+            { _id: 2, name: 'Ben Ito', nickname: 'benny' },
+          ],
+        },
+      ],
+      code: {
+        title: 'same question, two databases',
+        lang: 'sql',
+        text: '-- SQL: join two tables when you read\nSELECT * FROM users JOIN orders ON orders.user_id = users.id\nWHERE users.id = 1;\n\n-- NoSQL: one document already holds everything\ndb.users.findOne({ _id: 1 })',
+        part: 'query',
+        marks: [{ text: 'JOIN', part: 'join' }],
+      },
+      cases: {
+        read: {
+          result: 'SQL: 2 rows built from 2 tables · NoSQL: 1 document, no join', tone: 'ok',
+          highlight: [{ table: 'users', rows: [0], tone: 'selected' }, { table: 'orders', rows: [0, 1], tone: 'selected' }],
+          highlightDocs: [{ collection: 'users', docs: [0], tone: 'selected' }],
+        },
+        new_field: {
+          code: '-- SQL: every row gets the new column, through a migration\nALTER TABLE users ADD COLUMN phone text;\n\n-- NoSQL: just save the new field on one document\ndb.users.updateOne({ _id: 2 }, { $set: { phone: "0917 555 0101" } })',
+          result: 'SQL: schema changed for all rows (NULL until filled) · NoSQL: only Ben has a phone', tone: 'ok',
+          addColumns: { users: [{ name: 'phone', type: 'text', values: [null, null] }] },
+          setFields: { users: [[1, 'phone', '0917 555 0101']] },
+        },
+      },
+    },
+    parts: [
+      { key: 'sql_database', term: 'SQL (relational) database', definition: 'Stores data in tables of rows and columns, and links tables with keys. Examples: PostgreSQL, MySQL, SQLite.', agent: 'Use PostgreSQL for this app: users, orders and products as separate tables linked by foreign keys.', vague: 'Use a normal database.', precise: 'Store users, orders and products in PostgreSQL tables; orders.user_id references users.id.' },
+      { key: 'nosql_database', term: 'NoSQL database', definition: 'Any database that does not store data in tables: documents (MongoDB, Firestore), key-value pairs (Redis), graphs or wide columns.', agent: 'Store each user as one MongoDB document with their settings inside it.', vague: 'Use a NoSQL thing.', precise: 'Use a MongoDB "users" collection; one document per user with settings embedded.' },
+      { key: 'fixed_schema', term: 'Fixed schema', definition: 'In SQL, every row must have the same columns with the same types. Changing them means a migration.', agent: 'Add a phone column to users with a migration and backfill it with NULL.', vague: 'Add phone numbers.', precise: 'Migration: ALTER TABLE users ADD COLUMN phone text; existing rows get NULL.' },
+      { key: 'flexible_schema', term: 'Flexible schema (schemaless)', definition: 'In a document database, each document can have different fields. Ben has a nickname and no orders; nothing breaks.', agent: 'Allow an optional nickname field on user documents, and treat it as missing when it is not there.', vague: 'Let users have extra info.', precise: 'Optional "nickname" field on user documents; read it as user.nickname ?? null.' },
+      { key: 'join', term: 'JOIN', definition: 'Combining rows from two tables at read time, by matching a key in one to a key in the other.', agent: 'Return each order with its customer name by joining orders to users on user_id.', vague: 'Get orders with the user.', precise: 'SELECT orders.*, users.name FROM orders JOIN users ON users.id = orders.user_id.' },
+      { key: 'embedding', term: 'Embedding (nested data)', definition: 'Storing related data inside the document that owns it, like orders inside the user. One read gets it all, but the same data may be copied in many places.', agent: 'Embed the last 5 orders inside each user document so the profile loads in one read.', vague: 'Put the orders with the user.', precise: 'User document gets "recentOrders": an array of the last 5 { item, total } objects.' },
+      { key: 'query', term: 'Query (SQL vs NoSQL)', definition: 'SQL databases are asked in SQL. Document databases have their own query language, like MongoDB\'s find().', agent: 'Write the same lookup as an SQL query and as a MongoDB find() so we can compare them.', vague: 'Get the data.', precise: 'SQL: SELECT * FROM users WHERE id = 1. MongoDB: db.users.findOne({ _id: 1 }).' },
+    ],
+    variants: [
+      { key: 'read', name: 'Read a user with orders', description: 'SQL joins two tables; NoSQL reads one document.' },
+      { key: 'new_field', name: 'Add a new field', description: 'SQL changes the whole table; NoSQL changes one document.' },
+    ],
+  },
+  // ═══════════════════════════════════════════════════════════════════════════
   // FULL REFERENCE BOARD: Users table
   // ═══════════════════════════════════════════════════════════════════════════
   {
@@ -267,6 +355,129 @@ export default [
     variants: [
       { key: 'empty', name: 'Empty database', description: 'Tables exist but have no rows.' },
       { key: 'seeded', name: 'Seeded', description: 'Starter rows were added.' },
+    ],
+  },
+
+  {
+    slug: 'document-database',
+    title: 'Document database (NoSQL)',
+    type: 'database',
+    difficulty: 'beginner',
+    description: 'A MongoDB-style collection of products. Each product is a JSON document; find, insert and update them.',
+    example: {
+      size: [840, 760],
+      runLabel: 'Run',
+      collections: [
+        {
+          name: 'products', x: 24, y: 20, w: 792, columns: 2, part: 'collection',
+          marks: { _id: 'document_id', name: 'field', tags: 'array_field', stock: 'nested_object' },
+          docPart: { index: 0, part: 'document' },
+          docs: [
+            { _id: 'p_101', name: 'Desk lamp', price: 48, tags: ['lighting', 'sale'], stock: { warehouse: 'Manila', qty: 12 } },
+            { _id: 'p_102', name: 'Clay mug', price: 18, tags: ['kitchen'], stock: { warehouse: 'Cebu', qty: 0 } },
+            { _id: 'p_103', name: 'Linen throw', price: 64, color: 'sand', stock: { warehouse: 'Manila', qty: 5 } },
+          ],
+        },
+      ],
+      code: { title: 'query.js', lang: 'js', text: 'db.products.find({ price: { $lt: 30 } })', part: 'query' },
+      cases: {
+        cheap: {
+          result: '1 document · 0.3 ms', tone: 'ok',
+          highlightDocs: [{ collection: 'products', docs: [1], tone: 'selected' }],
+        },
+        nested: {
+          code: 'db.products.find({\n  "stock.warehouse": "Manila"\n})',
+          result: '2 documents · filtered on a nested field', tone: 'ok',
+          highlightDocs: [{ collection: 'products', docs: [0, 2], tone: 'selected' }],
+        },
+        insert: {
+          code: 'db.products.insertOne({\n  name: "Plant pot",\n  price: 22,\n  material: "terracotta"\n})',
+          result: 'Inserted 1 document · _id: p_104', tone: 'ok',
+          addDocs: { products: [{ _id: 'p_104', name: 'Plant pot', price: 22, material: 'terracotta' }] },
+        },
+        update: {
+          code: 'db.products.updateOne(\n  { _id: "p_102" },\n  { $set: { "stock.qty": 30 } }\n)',
+          result: 'Matched 1 · Modified 1', tone: 'ok',
+          setFields: { products: [[1, 'stock', { warehouse: 'Cebu', qty: 30 }]] },
+          highlightDocs: [{ collection: 'products', docs: [1], tone: 'changed' }],
+        },
+      },
+    },
+    parts: [
+      { key: 'collection', term: 'Collection', definition: 'A group of documents, like a table in SQL but without fixed columns.', agent: 'Create a "products" collection in MongoDB and add an index on price.', vague: 'Make a products place.', precise: 'db.createCollection("products"); db.products.createIndex({ price: 1 }).' },
+      { key: 'document', term: 'Document', definition: 'One record, written as JSON: a set of fields and values. Like a row, but it can hold lists and objects inside it.', agent: 'Store each product as one document with name, price, tags and stock.', vague: 'Save the product.', precise: 'Insert { name, price, tags: [], stock: { warehouse, qty } } into products.' },
+      { key: 'document_id', term: 'Document ID (_id)', definition: 'The unique id every document has, like a primary key. MongoDB creates one for you if you don\'t.', agent: 'Use the document _id in product URLs: /products/:id.', vague: 'Give products an id.', precise: 'Route /products/:id looks up db.products.findOne({ _id: id }).' },
+      { key: 'field', term: 'Field (key-value pair)', definition: 'One named piece of a document: a key like "name" and its value like "Desk lamp".', agent: 'Add a "description" field (text) to product documents.', vague: 'Add a description.', precise: 'Products get an optional "description": string field, max 500 characters.' },
+      { key: 'nested_object', term: 'Nested object (subdocument)', definition: 'An object inside a document, like stock with its own warehouse and qty.', agent: 'Group stock info into a nested "stock" object with warehouse and qty.', vague: 'Organize the stock info.', precise: 'Replace top-level warehouse/qty with "stock": { warehouse, qty }.' },
+      { key: 'array_field', term: 'Array field', definition: 'A field that holds a list, like tags. You can search inside it.', agent: 'Store product tags as an array and let the API filter by tag.', vague: 'Add tags.', precise: '"tags": string[]; GET /products?tag=sale → find({ tags: "sale" }).' },
+      { key: 'query', term: 'Query filter', definition: 'An object that describes which documents you want, like { price: { $lt: 30 } } for "price less than 30".', agent: 'Return products under $30 sorted by price, cheapest first.', vague: 'Show cheap stuff.', precise: 'db.products.find({ price: { $lt: 30 } }).sort({ price: 1 }).' },
+      { key: 'result', term: 'Result', definition: 'What came back: how many documents matched and how long it took.', agent: 'Log queries that return more than 1,000 documents so we can add paging.', vague: 'Watch for big results.', precise: 'Warn in logs when a find() returns > 1,000 documents; add limit/skip paging.' },
+    ],
+    variants: [
+      { key: 'cheap', name: 'Find under $30', description: 'Filter on a normal field.' },
+      { key: 'nested', name: 'Find by warehouse', description: 'Filter on a field inside a nested object.' },
+      { key: 'insert', name: 'Insert a document', description: 'A new product with a field the others do not have.' },
+      { key: 'update', name: 'Update a field', description: 'Change one value inside one document.' },
+    ],
+  },
+  {
+    slug: 'key-value-store',
+    title: 'Key-value store (NoSQL)',
+    type: 'database',
+    difficulty: 'beginner',
+    description: 'A Redis-style store: every value is saved under a key, often with an expiry time. Used for sessions, carts, counters and caches.',
+    example: {
+      size: [760, 400],
+      runLabel: 'Run',
+      stores: [
+        {
+          name: 'redis', x: 24, y: 24, w: 560, part: 'store',
+          keyPart: 'key', valuePart: 'value', ttlPart: 'ttl', namespacePart: 'namespace',
+          entries: [
+            ['session:7f3a', '{ "userId": 1, "plan": "pro" }', '29 min'],
+            ['cart:1', '["p_101", "p_102"]', null],
+            ['views:p_101', '1204', null],
+            ['rate:203.0.113.7', '41', '48 s'],
+          ],
+        },
+      ],
+      code: { title: 'redis-cli', lang: 'bash', text: 'GET session:7f3a', part: 'command' },
+      cases: {
+        get: {
+          result: '"{ \\"userId\\": 1, \\"plan\\": \\"pro\\" }" · 0.1 ms', tone: 'ok',
+          highlightKeys: [{ store: 'redis', keys: ['session:7f3a'], tone: 'selected' }],
+        },
+        set: {
+          code: 'SET session:9b21 \'{ "userId": 4 }\' EX 1800',
+          result: 'OK · expires in 30 min', tone: 'ok',
+          setKeys: { redis: [['session:9b21', '{ "userId": 4 }', '30 min']] },
+        },
+        incr: {
+          code: 'INCR views:p_101',
+          result: '(integer) 1205', tone: 'ok',
+          setKeys: { redis: [['views:p_101', '1205', null]] },
+          highlightKeys: [{ store: 'redis', keys: ['views:p_101'], tone: 'changed' }],
+        },
+        expired: {
+          code: 'GET session:old1',
+          result: '(nil): that key expired and was deleted', tone: 'warn',
+        },
+      },
+    },
+    parts: [
+      { key: 'store', term: 'Key-value store', definition: 'The simplest kind of NoSQL database: you save a value under a key and get it back by that key. Very fast. Example: Redis.', agent: 'Store user sessions in Redis instead of the main database.', vague: 'Make sessions faster.', precise: 'Keep sessions in Redis as session:<id> with a 30-minute expiry.' },
+      { key: 'key', term: 'Key', definition: 'The unique name you save and look up a value by, like session:7f3a.', agent: 'Name session keys session:<sessionId>.', vague: 'Save the session somewhere.', precise: 'SET session:<sessionId> <json> EX 1800.' },
+      { key: 'value', term: 'Value', definition: 'What is stored under the key: text, a number, or JSON written as text.', agent: 'Store the cart as a JSON array of product ids under cart:<userId>.', vague: 'Remember the cart.', precise: 'SET cart:<userId> \'["p_101","p_102"]\' (no expiry).' },
+      { key: 'ttl', term: 'TTL (time to live)', definition: 'How long until the key deletes itself. Good for things that should expire, like a login session.', agent: 'Expire sessions 30 minutes after the last request.', vague: 'Log people out after a while.', precise: 'On each request: EXPIRE session:<id> 1800.', measure: '30 min' },
+      { key: 'namespace', term: 'Key prefix (namespace)', definition: 'The first part of a key, like session: or cart:, that groups keys of the same kind.', agent: 'Prefix every key with its kind (session:, cart:, rate:) so they never clash.', vague: 'Organize the keys.', precise: 'Key format <kind>:<id>, e.g. session:7f3a, cart:42, rate:<ip>.' },
+      { key: 'command', term: 'Command (GET, SET, INCR)', definition: 'Key-value stores are used with short commands: SET saves, GET reads, INCR adds one to a number.', agent: 'Count product views with INCR views:<productId> on each page view.', vague: 'Count views.', precise: 'INCR views:<productId> on page load; read with GET.' },
+      { key: 'result', term: 'Reply', definition: 'What the store answers: the value, OK, a number, or (nil) when the key does not exist.', agent: 'When the session key returns (nil), treat the user as logged out.', vague: 'Handle missing sessions.', precise: 'GET session:<id> → (nil) means expired: clear the cookie and redirect to /login.' },
+    ],
+    variants: [
+      { key: 'get', name: 'Read a session', description: 'GET by key.' },
+      { key: 'set', name: 'Save with expiry', description: 'SET with EX (a TTL).' },
+      { key: 'incr', name: 'Count a view', description: 'INCR adds one.' },
+      { key: 'expired', name: 'Expired key', description: 'The key is gone after its TTL.' },
     ],
   },
 ]

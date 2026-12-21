@@ -254,7 +254,7 @@ function Overlay() {
           .map((el) => ({ el, id: termIdOf(el, terms) }))
           .filter((s) => s.id && s.id.startsWith(`${board.slug}:`) && s.el !== hover.el)
           .map((s) => ({ ...s, r: s.el.getBoundingClientRect() }))
-          .filter((s) => s.r.width || s.r.height)
+          .filter((s) => (s.r.width || s.r.height) && s.r.bottom > 0 && s.r.top < window.innerHeight) // only what is on screen
       : []
 
   // Where the sign goes. The starting sign (before any hover) sits below its
@@ -268,8 +268,10 @@ function Overlay() {
   const anchor = alignRight ? { right: window.innerWidth - box.right - 3 } : { left: box.left - 3 }
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
-      {siblings.map((s) => (
-        <div key={s.id + s.r.left} className="fixed rounded-[3px] border-2 border-dashed border-accent/55" style={{ left: s.r.left - 3, top: s.r.top - 3, width: s.r.width + 6, height: s.r.height + 6 }}>
+      {siblings.map((s, i) => (
+        // One label per element; several elements can share a name and a left edge,
+        // so the position in the list is the only key that stays unique.
+        <div key={i} className="fixed rounded-[3px] border-2 border-dashed border-accent/55" style={{ left: s.r.left - 3, top: s.r.top - 3, width: s.r.width + 6, height: s.r.height + 6 }}>
           <span className="absolute -top-[19px] left-0 whitespace-nowrap rounded-[3px] bg-surface px-1 text-[11px] font-semibold text-accent-soft shadow-[0_1px_3px_rgb(20_33_61/0.15)]">{terms[s.id].term}</span>
         </div>
       ))}

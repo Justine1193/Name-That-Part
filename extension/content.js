@@ -43,22 +43,23 @@
   const STYLE = `
     :host { all: initial; }
     * { box-sizing: border-box; }
-    .root { position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;
+    .root { --line: #e3412b; --line-ink: #b42a19; --line-soft: #fdecea;
+      position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;
       font-family: 'NTP Overpass', system-ui, -apple-system, 'Segoe UI', sans-serif; color: #14213d;
       -webkit-font-smoothing: antialiased; }
-    .outline { position: fixed; border-radius: 5px; outline: 3px solid #e3412b;
-      box-shadow: 0 0 0 6px rgb(227 65 43 / 0.16); display: none; }
+    .outline { position: fixed; border-radius: 5px; outline: 3px solid var(--line);
+      box-shadow: 0 0 0 6px color-mix(in oklab, var(--line) 16%, transparent); display: none; }
     .outline.guess { outline-style: dashed; }
     .sign { position: fixed; display: none; align-items: center; gap: 8px; white-space: nowrap;
-      background: #e3412b; color: #fff; border-radius: 6px; padding: 4px 6px 4px 10px;
+      background: var(--line); color: #fff; border-radius: 6px; padding: 4px 6px 4px 10px;
       box-shadow: 0 4px 10px rgb(20 33 61 / 0.22); }
     .sign .name { font-size: 15px; font-weight: 800; line-height: 1.25; }
     .sign .subj { font-size: 13px; font-weight: 600; line-height: 1.25; opacity: 0.92; }
     .chip { font-size: 11px; line-height: 1.35; border-radius: 3px; padding: 1px 6px; font-weight: 600; }
-    .chip.code { background: #fff; color: #b8301e; font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-weight: 500; }
+    .chip.code { background: #fff; color: var(--line-ink); font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-weight: 500; }
     .chip.kind { border: 1px solid rgb(255 255 255 / 0.7); }
     .chip.guess { border: 1px dashed rgb(255 255 255 / 0.85); }
-    .post { position: fixed; display: none; width: 3px; height: 12px; background: #e3412b; }
+    .post { position: fixed; display: none; width: 3px; height: 12px; background: var(--line); }
 
     .panel { position: fixed; right: 16px; bottom: 16px; width: 330px; max-height: calc(100vh - 32px);
       overflow: auto; background: #fff; border: 2px solid #14213d; border-radius: 10px;
@@ -67,19 +68,19 @@
     .panel.pinned { pointer-events: auto; }
     .ph { display: flex; align-items: center; gap: 8px; background: #14213d; color: #fff; padding: 8px 10px 8px 12px; }
     .roundel { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
-      background: #e3412b; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; padding-top: 1px; }
+      background: var(--line); color: #fff; font-size: 12px; font-weight: 800; line-height: 1; padding-top: 1px; }
     .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
     .state { margin-left: auto; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #c9d1e0; }
-    .state.on { color: #fff; background: #e3412b; border-radius: 3px; padding: 1px 6px; }
+    .state.on { color: #fff; background: var(--line); border-radius: 3px; padding: 1px 6px; }
     .x { all: unset; cursor: pointer; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px;
       color: #c9d1e0; font-size: 18px; line-height: 1; }
     .x:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
-    .x:focus-visible, .copy:focus-visible { outline: 2px solid #e3412b; outline-offset: 2px; }
+    .x:focus-visible, .copy:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
     .pb { padding: 12px 14px 12px; }
     .titlerow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .pterm { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; }
     .pcode { font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 500;
-      background: #fdecea; color: #b8301e; border-radius: 3px; padding: 1px 6px; }
+      background: var(--line-soft); color: var(--line-ink); border-radius: 3px; padding: 1px 6px; }
     .psubj { font-size: 15px; font-weight: 600; color: #3b4a66; }
     .pctx { margin: 2px 0 0; font-size: 13px; color: #5a6478; }
     .where { margin: 6px 0 0; font-size: 13px; color: #3b4a66; }
@@ -90,7 +91,7 @@
     .best { display: inline-block; margin-right: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.06em; color: #8a5a00; background: #fdf3dc; border-radius: 3px; padding: 0 5px; }
     .partlist { margin: 10px 0 0; font-size: 13px; color: #3b4a66; }
-    .agent { margin-top: 12px; background: #fdecea; border-radius: 8px; padding: 8px 12px 10px; }
+    .agent { margin-top: 12px; background: var(--line-soft); border-radius: 8px; padding: 8px 12px 10px; }
     .ah { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .ah h3 { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
     .copy { all: unset; cursor: pointer; font-size: 13px; font-weight: 800; border: 2px solid #14213d; border-radius: 6px;
@@ -100,6 +101,15 @@
     .pf { display: flex; gap: 14px; border-top: 1px solid #d5dae1; padding: 7px 14px; font-size: 13px; color: #5a6478; }
     kbd { font-family: 'NTP Overpass Mono', ui-monospace, Consolas, monospace; font-size: 11px; font-weight: 500; color: #14213d;
       border: 1px solid #b9c1cc; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; margin-right: 4px; }
+    .hint { margin: 12px 0 0; font-size: 13px; color: #5a6478; }
+    .more { margin-top: 12px; border-top: 1px solid #d5dae1; padding-top: 8px; }
+    .more summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+      font-size: 15px; font-weight: 600; color: #3b4a66; padding: 2px 0; }
+    .more summary::-webkit-details-marker { display: none; }
+    .more summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+      transform: rotate(-45deg); margin-right: 4px; transition: transform 150ms; }
+    .more[open] summary::after { transform: rotate(45deg); }
+    .more summary:hover { color: #14213d; }
     [hidden] { display: none !important; }
   `
 
@@ -140,34 +150,38 @@
     const panel = el('aside', 'panel', root)
     panel.setAttribute('aria-live', 'polite')
     const head = el('div', 'ph', panel)
-    el('span', 'roundel', head, 'F')
+    const roundel = el('span', 'roundel', head, 'F')
     el('span', 'brand', head, 'Name That Part')
     const state = el('span', 'state', head, 'Hover anything')
     const close = el('button', 'x', head, '×')
     close.setAttribute('aria-label', 'Turn off Name That Part')
     close.addEventListener('click', turnOff)
 
+    // What shows first: the name, where it belongs and what it means. The
+    // prompt appears when pinned; the reasons wait behind "Why this name".
     const body = el('div', 'pb', panel)
     const titleRow = el('div', 'titlerow', body)
     const pTerm = el('h2', 'pterm', titleRow, 'Point at anything')
     const pSubj = el('span', 'psubj', titleRow)
     const pCode = el('span', 'pcode', titleRow)
-    const pCtx = el('p', 'pctx', body, 'A sign will name it.')
-    const where = el('p', 'where', body)
-    el('b', '', where, 'Inside: ')
-    const whereText = el('span', '', where)
-    const pDef = el('p', 'pdef', body, 'Move the pointer over any part of this page: buttons, menus, cards, the header. The sign shows its name and this board explains it.')
-    const clue = el('p', 'clue', body)
-    const best = el('span', 'best', clue, 'Best guess')
-    el('b', '', clue, 'Why: ')
-    const clueText = el('span', '', clue)
-    const partList = el('p', 'partlist', body)
+    const pCtx = el('p', 'pctx', body)
+    const pDef = el('p', 'pdef', body, 'Move the pointer over any part of this page. A sign names it, and this card says what it is.')
     const agent = el('div', 'agent', body)
     const ah = el('div', 'ah', agent)
     el('h3', '', ah, 'Tell your agent')
     const copy = el('button', 'copy', ah, 'Copy')
     const aText = el('p', 'atext', agent)
     copy.addEventListener('click', () => copyText(aText.textContent, copy))
+    const hint = el('p', 'hint', body)
+    const more = el('details', 'more', body)
+    el('summary', '', more, 'Why this name')
+    const clue = el('p', 'clue', more)
+    const best = el('span', 'best', clue, 'Best guess')
+    const clueText = el('span', '', clue)
+    const where = el('p', 'where', more)
+    el('b', '', where, 'Inside: ')
+    const whereText = el('span', '', where)
+    const partList = el('p', 'partlist', more)
 
     const foot = el('div', 'pf', panel)
     const pinHint = el('span', '', foot)
@@ -178,12 +192,12 @@
     el('kbd', '', offHint, 'Esc')
     offHint.appendChild(document.createTextNode('turn off'))
 
-    clue.hidden = true
-    partList.hidden = true
     agent.hidden = true
+    more.hidden = true
     pCode.hidden = true
-    where.hidden = true
-    ui = { signSubj, pSubj, where, whereText, outline, post, sign, signName, signCode, signKind, signGuess, panel, state, pTerm, pCode, pCtx, pDef, clue, best, clueText, partList, agent, aText, copy, pinWord }
+    pCtx.hidden = true
+    hint.hidden = true
+    ui = { root, roundel, signSubj, pSubj, where, whereText, outline, post, sign, signName, signCode, signKind, signGuess, panel, state, pTerm, pCode, pCtx, pDef, more, clue, best, clueText, partList, agent, aText, copy, hint, pinWord }
     document.documentElement.appendChild(host)
   }
 
@@ -247,6 +261,7 @@
   }
 
   function fillSign(info, result) {
+    useLine(info)
     ui.signName.textContent = info.term
     ui.signSubj.textContent = subjectFor(info, result)
     ui.signSubj.hidden = !ui.signSubj.textContent
@@ -258,28 +273,54 @@
     ui.outline.classList.toggle('guess', !result.sure)
   }
 
+// Each layer keeps its own line colour, like the website: Frontend parts
+  // are red, Design parts pink, plain web words navy.
+  const LINES = {
+    Frontend: ['#e3412b', '#b42a19', '#fdecea', 'F'],
+    Design: ['#c42e7a', '#a01f60', '#fbe9f2', 'V'],
+    word: ['#14213d', '#14213d', '#eceff3', '·'],
+  }
+  function useLine(info) {
+    const [line, ink, soft, letter] = LINES[info.board?.layer] || LINES.word
+    ui.root.style.setProperty('--line', line)
+    ui.root.style.setProperty('--line-ink', ink)
+    ui.root.style.setProperty('--line-soft', soft)
+    ui.roundel.textContent = letter
+  }
+
   function fillPanel(info, result) {
+    useLine(info)
     ui.pTerm.textContent = info.term
     ui.pSubj.textContent = subjectFor(info, result)
     ui.pSubj.hidden = !ui.pSubj.textContent
-    const trail = globalThis.NTP_trail(result.el, terms)
-    // Skip it when it only repeats "Part of the Navbar".
-    ui.where.hidden = !trail.length || (info.board && trail.join() === info.board.title)
-    ui.whereText.textContent = trail.join(' › ')
     ui.pCode.textContent = info.code || ''
     ui.pCode.hidden = !info.code
+    ui.pCtx.hidden = false
     ui.pCtx.textContent =
       info.kind === 'part' ? `Part of the ${info.board.title}`
         : info.kind === 'component' ? `A whole component with ${info.board.parts.length} parts`
-          : 'An everyday web word (not a stop in the app yet)'
+          : 'An everyday web word'
     ui.pDef.textContent = info.definition
-    ui.clue.hidden = false
+
+    ui.more.hidden = false
     ui.best.hidden = result.sure
     ui.clueText.textContent = result.clue
+    const trail = globalThis.NTP_trail(result.el, terms)
+    ui.where.hidden = !trail.length || (info.board && trail.join() === info.board.title)
+    ui.whereText.textContent = trail.join(' › ')
     ui.partList.hidden = info.kind !== 'component'
     if (info.kind === 'component') ui.partList.textContent = `Its parts: ${info.board.parts.map((p) => p.term).join(', ')}.`
-    ui.agent.hidden = !pinned || !info.agent
+
     ui.aText.textContent = info.agent || ''
+    showPinned()
+  }
+
+  // Pinned: the prompt and Copy. Not pinned: one line that says how to get them.
+  function showPinned() {
+    const hasAgent = !!current?.info.agent
+    ui.agent.hidden = !pinned || !hasAgent
+    ui.hint.hidden = pinned || !current
+    ui.hint.textContent = hasAgent ? 'Press P to pin this card and copy the prompt.' : 'Press P to pin this card.'
   }
 
   // The sign unrolls from its post, like in the app (skipped for reduced motion).
@@ -331,7 +372,7 @@
     ui.state.textContent = pinned ? 'Pinned' : 'Hover anything'
     ui.state.classList.toggle('on', pinned)
     ui.pinWord.textContent = pinned ? 'unpin' : 'pin'
-    if (current) ui.agent.hidden = !pinned || !current.info.agent
+    if (current) showPinned()
   }
 
   // ── Events ──────────────────────────────────────────────────────────────────

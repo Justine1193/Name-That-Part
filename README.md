@@ -5,6 +5,10 @@
 Name That Part teaches the vocabulary of building an app, from the button on the
 screen to the database behind it. Each layer of an app is **one live screen**:
 
+- **Design**: Shopco's own landing page. Every section (hero, social proof,
+  features, pricing, FAQ, final CTA) and the invisible layout (container,
+  section padding, grid, gutters, the fold) has a name and a ready prompt.
+  "Layout guides" shows the invisible structure.
 - **Frontend**: a working shop admin app ("Shopco") that contains every UI part:
   navbar, sidebar, tabs, buttons, text input, dropdown, slider, checkboxes,
   radio buttons, toggle, tooltip, pagination, carousel, skeleton loader,

@@ -14,16 +14,17 @@ import TableQuery from '../examples/renderers/TableQuery.jsx'
 
 const RENDERERS = { api: ApiPanel, backend: FlowDiagram, hosting: FlowDiagram, database: TableQuery }
 
-function SystemPanel({ board }) {
+function SystemPanel({ board, featured }) {
   const Renderer = RENDERERS[board.boardType]
   const [variant, setVariant] = useState(board.variants[0]?.stateKey)
   const [width, height] = board.example?.size ?? [760, 400]
   if (!Renderer) return null
 
   return (
-    <section aria-labelledby={`h-${board.slug}`} className="rounded-xl border-2 border-ink bg-surface p-4 sm:p-6">
+    <section aria-labelledby={`h-${board.slug}`} className={`rounded-xl bg-surface p-4 sm:p-6 ${featured ? 'border-[3px] border-accent' : 'border-2 border-ink'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
+          {featured && <p className="mb-2 inline-block rounded-[4px] bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-accent">Start here</p>}
           <h2 id={`h-${board.slug}`} className="text-[20px] font-extrabold tracking-[-0.01em] text-ink">
             {board.title}
           </h2>
@@ -62,7 +63,61 @@ function SystemPanel({ board }) {
   )
 }
 
-export default function SystemScreen({ boards }) {
+const ICONS = {
+  table: 'M1.5 2.5h13v11h-13zM1.5 6h13M1.5 9.5h13M6 6v7.5',
+  braces: 'M5.5 2.5C4 2.5 4 3.5 4 5s-.5 2.5-2 3c1.5.5 2 1.5 2 3s0 2.5 1.5 2.5M10.5 2.5c1.5 0 1.5 1 1.5 2.5s.5 2.5 2 3c-1.5.5-2 1.5-2 3s0 2.5-1.5 2.5',
+}
+
+// A layer split into tabs (see LAYER_GROUPS in layers.js): the featured board
+// first, highlighted, then one tab per group so only a few boards show at once.
+function GroupedScreen({ boards, groups }) {
+  const [tab, setTab] = useState(groups.tabs[0].id)
+  const bySlug = Object.fromEntries(boards.map((b) => [b.slug, b]))
+  const featured = bySlug[groups.featured]
+  const current = groups.tabs.find((t) => t.id === tab)
+  return (
+    <div className="grid gap-6">
+      {featured && <SystemPanel board={featured} featured />}
+
+      <div role="tablist" aria-label="Kinds of database" className="mt-2 grid overflow-hidden rounded-xl border-2 border-ink sm:grid-cols-2">
+        {groups.tabs.map((t, i) => {
+          const on = t.id === tab
+          const count = t.boards.filter((s) => bySlug[s]).length
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={on}
+              aria-controls={`panel-${t.id}`}
+              onClick={() => setTab(t.id)}
+              className={`flex items-start gap-3 px-5 py-4 text-left transition-colors ${i > 0 ? 'border-t-2 border-ink sm:border-l-2 sm:border-t-0' : ''} ${on ? 'bg-ink text-surface' : 'bg-surface text-ink hover:bg-surface-2'}`}
+            >
+              <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-accent-soft' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={ICONS[t.icon]} />
+              </svg>
+              <span>
+                <span className="flex items-baseline gap-2">
+                  <span className="text-[24px] font-extrabold leading-none">{t.label}</span>
+                  <span className={`text-[13px] font-semibold ${on ? 'text-[#c9d1e0]' : 'text-mute'}`}>{count} boards</span>
+                </span>
+                <span className={`mt-1.5 block text-[15px] leading-snug ${on ? 'text-[#c9d1e0]' : 'text-ink-2'}`}>{t.intro}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div id={`panel-${current.id}`} role="tabpanel" aria-labelledby={`tab-${current.id}`} className="grid gap-6">
+        {current.boards.map((s) => bySlug[s] && <SystemPanel key={s} board={bySlug[s]} />)}
+      </div>
+    </div>
+  )
+}
+
+export default function SystemScreen({ boards, groups }) {
+  if (groups) return <GroupedScreen boards={boards} groups={groups} />
   return (
     <div className="grid gap-6">
       {boards.map((b) => (

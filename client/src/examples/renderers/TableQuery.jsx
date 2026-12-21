@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// TableQuery — draws database boards from `example` data: one or more tables,
-// lines for relationships, and a query panel with a Run button.
+// TableQuery — draws database boards from `example` data: SQL tables, NoSQL
+// document collections and key-value stores (see Documents.jsx), lines for
+// relationships, and a query panel with a Run button.
 //
 // Each variant is a "case" that can change the query, highlight rows/columns,
 // add rows or columns, and change cells, to show what the query does.
@@ -8,6 +9,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { highlight } from './Code.jsx'
+import { CollectionCard, StoreCard, buildCollections, buildStores } from './Documents.jsx'
 
 const ROW_TONE = {
   selected: 'bg-ink/[0.09] text-ink',
@@ -21,7 +23,7 @@ const cellText = (v) => (v === null || v === undefined ? 'NULL' : String(v))
 
 // Build each table as it looks in this case.
 function buildTables(example, theCase) {
-  return example.tables.map((t) => {
+  return (example.tables ?? []).map((t) => {
     const added = (theCase.addColumns?.[t.name] ?? []).map((c) => ({ ...c, isNew: true }))
     const columns = [...t.columns, ...added]
     const rows = [...t.rows, ...(theCase.addRows?.[t.name] ?? [])].map((r, ri) =>
@@ -39,7 +41,7 @@ function buildTables(example, theCase) {
     const widths = columns.map((c, ci) => {
       const badge = (c.pk || c.fk || c.index ? 4 : 0) + (c.isNew ? 4 : 0)
       const longest = Math.max(c.name.length + badge, (c.type ?? '').length, ...rows.map((r) => cellText(r[ci]).length))
-      return Math.max(46, Math.round(longest * 7.3 + 22))
+      return Math.max(46, Math.round(longest * 7.8 + 24)) // room for bold (highlighted) text too
     })
     const marks = {}
     for (const h of theCase.highlight ?? []) {
@@ -62,7 +64,7 @@ function Badge({ children, part, tone }) {
 function TableCard({ table, show }) {
   let firstNullTagged = false
   return (
-    <div className="absolute overflow-hidden rounded-lg border border-line-strong bg-surface-2" style={{ left: table.x, top: table.y }}>
+    <div data-table={table.name} className="absolute overflow-hidden rounded-lg border border-line-strong bg-surface-2" style={{ left: table.x, top: table.y }}>
       <div className="flex items-center gap-2 border-b border-line px-3 py-1.5">
         <svg viewBox="0 0 16 16" className="size-3.5 text-mute" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
           <rect x="1.5" y="2.5" width="13" height="11" rx="1.2" />
@@ -150,6 +152,8 @@ export default function TableQuery({ example, variant, mini }) {
   const cases = example.cases ?? {}
   const theCase = cases[variant] ?? Object.values(cases)[0] ?? {}
   const tables = useMemo(() => buildTables(example, theCase), [example, theCase])
+  const collections = useMemo(() => buildCollections(example, theCase), [example, theCase])
+  const stores = useMemo(() => buildStores(example, theCase), [example, theCase])
   const code = example.code
   const query = theCase.code ?? code.text
   const [running, setRunning] = useState(false)
@@ -172,8 +176,11 @@ export default function TableQuery({ example, variant, mini }) {
     const pos = (key) => {
       const el = root.querySelector(`[data-col="${key}"]`)
       if (!el) return null
+      // x from the table's outer edge, so lines never cross other columns;
+      // y from the key column's row.
       const r = el.getBoundingClientRect()
-      return { left: (r.left - box.left) / scale, right: (r.right - box.left) / scale, y: (r.top + r.height / 2 - box.top) / scale }
+      const card = (el.closest('[data-table]') ?? el).getBoundingClientRect()
+      return { left: (card.left - box.left) / scale, right: (card.right - box.left) / scale, y: (r.top + r.height / 2 - box.top) / scale }
     }
     setLines(
       example.relations
@@ -181,7 +188,12 @@ export default function TableQuery({ example, variant, mini }) {
           const a = pos(rel.from)
           const b = pos(rel.to)
           if (!a || !b) return null
-          // go out of the side that faces the other table
+          // Tables stacked above each other: loop out of their left sides.
+          if (a.left < b.right && b.left < a.right) {
+            const out = Math.min(a.left, b.left) - 48
+            return { ...rel, d: `M ${a.left} ${a.y} C ${out} ${a.y}, ${out} ${b.y}, ${b.left} ${b.y}`, at: [out + 12, (a.y + b.y) / 2] }
+          }
+          // Side by side: go out of the sides that face each other.
           const [x1, x2] = a.left > b.right ? [a.left, b.right] : [a.right, b.left]
           const midX = (x1 + x2) / 2
           return { ...rel, d: `M ${x1} ${a.y} C ${midX} ${a.y}, ${midX} ${b.y}, ${x2} ${b.y}`, at: [midX, (a.y + b.y) / 2] }
@@ -196,6 +208,12 @@ export default function TableQuery({ example, variant, mini }) {
     <div ref={rootRef} className="relative h-full w-full">
       {tables.map((t) => (
         <TableCard key={t.name} table={t} show={!running} />
+      ))}
+      {collections.map((c) => (
+        <CollectionCard key={c.name} c={c} show={!running} />
+      ))}
+      {stores.map((st) => (
+        <StoreCard key={st.name} s={st} show={!running} />
       ))}
 
       {lines.length > 0 && (

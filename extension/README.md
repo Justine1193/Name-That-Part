@@ -23,9 +23,9 @@ extension's card in `chrome://extensions`, then reload the website.
 | Do this | What happens |
 |---|---|
 | Click the toolbar button (or **Alt+Shift+N**) | Turns it on for this tab. The button shows a red **ON**. |
-| Point at anything | A sign names it. The board in the corner explains it and says **why** it thinks so. |
+| Point at anything | A sign names it. The card in the corner says what it is. **Why this name** explains the guess. |
 | **Tab** | Names whatever the keyboard reaches. |
-| **P** | Pins the board: it stops following the pointer, and shows a ready-to-copy **Tell your agent** instruction. P again unpins. |
+| **P** | Pins the card: it stops following the pointer and shows the **Tell your agent** prompt with Copy. P again unpins. |
 | **Esc**, the × or the button again | Turns it off. Opening another page turns it off too. |
 
 If **Alt+Shift+N** does nothing, set a shortcut yourself at
@@ -36,15 +36,14 @@ How to read the sign:
 - **“Home”** in quotes is that piece's own label on this site (its visible
   words, its accessible label, or the heading of a card or dialog). Typed
   text is never shown.
-- **Inside:** on the board says which bigger places it sits in, like
-  *Main content › Card*.
-- **F-16** and similar codes are stops in the app's Frontend layer. Look the
-  part up there to try it out.
+- **The colour and the code** say which line of the app teaches it.
+  **Red, F-16**: a piece of an app screen (Frontend line). **Pink, V-10**:
+  a section of a landing page (Design line), like *Hero section*,
+  *Primary CTA*, *Pricing table*, *Testimonial* or *Site footer*. **Navy,
+  no code**: an everyday web word the app doesn't teach yet.
 - **component** means the whole thing (the whole navbar), not one part of it.
 - **guess** (and a dashed outline) means the name comes from class names or
   shape, not from the HTML itself. It is usually right, but check it.
-- No code means an everyday web word the app doesn't teach yet (Heading,
-  Card, Footer…).
 
 ## Where it can't run
 
@@ -63,7 +62,7 @@ The files run in this order when you click the button:
 |---|---|
 | `manifest.json` | The extension's ID card: name, icon, permissions, shortcut. |
 | `background.js` | The toolbar button. Puts the scripts below into the tab and flips them on and off. |
-| `terms.js` | Every Frontend board and part, copied from `server/seed-data/ui.js` with the app's stop codes. **Generated**: don't edit it. |
+| `terms.js` | Every Frontend and Design board and part, copied from `server/seed-data/ui.js` and `design.js` with the app's stop codes. **Generated**: don't edit it. |
 | `glossary.js` | Everyday web words that aren't boards in the app yet (Heading, Card, Table…). Written by hand. |
 | `fonts.js` | The Overpass font, packed into the file so it works on every site. **Generated**. |
 | `guess.js` | Looks at what you're pointing at and decides its name (see below). |
@@ -83,6 +82,10 @@ order:
 3. **Content**: headings, paragraphs, images, tables, code.
 4. **The bigger place** it sits in: a dialog, the top bar, a sidebar, a card,
    the footer.
+5. **Landing page sections.** If the place looks like a hero (a big heading
+   and a button), a pricing table (prices per month), an FAQ, a testimonial,
+   a row of logos, a feature grid, a signup band or the footer, the generic
+   name is swapped for the Design line's name for that part.
 
 Websites that follow accessibility rules get the best names, because the
 browser can see what each piece is for.
@@ -94,7 +97,7 @@ internet connection.
 
 ## Change the words
 
-- Change a Frontend term in `server/seed-data/ui.js`, then run
+- Change a Frontend or Design term in `server/seed-data/ui.js` or `design.js`, then run
   `npm run ext:build` from the project folder. That rewrites `terms.js`, so the
   extension and the app always use the same words and stop codes.
 - Change an everyday word in `glossary.js` directly.

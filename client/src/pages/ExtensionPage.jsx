@@ -114,7 +114,7 @@ function Section({ title, children }) {
 
 export default function ExtensionPage() {
   // The extension's signs are red, so this page wears the Frontend line.
-  useEffect(() => applyLineColors(LAYERS[0]), [])
+  useEffect(() => applyLineColors(LAYERS.find((l) => l.route === 'frontend')), [])
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -123,7 +123,7 @@ export default function ExtensionPage() {
           <p className="font-mono text-[13px] font-medium text-ink-2">Browser extension · v{manifest.version}</p>
           <h1 className="mt-2 text-[40px] font-extrabold leading-[1.05] tracking-[-0.02em] text-ink">Name the parts of any website</h1>
           <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-2">
-            Point at a button, a menu or a card on any site, and a sign tells you its name, with the same stop codes as this app. Free, for Chrome and Edge on a computer.
+            Point at a button, a menu or a pricing table on any site, and a sign tells you its name, with the same stop codes as this app. Free, for Chrome and Edge on a computer.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
             <a
@@ -188,13 +188,23 @@ export default function ExtensionPage() {
         </Section>
       </div>
 
-      <Section title="Good to know">
-        <ul className="mt-4 grid max-w-3xl gap-3 text-[15px] leading-relaxed text-ink-2">
-          <li><b className="text-ink">Why Developer mode?</b> The extension isn't in the Chrome Web Store yet. Loading it from a folder is the normal way to install an extension straight from a file.</li>
-          <li><b className="text-ink">What it can see.</b> Only the tab you switch it on in, and only while it's on. It sends nothing anywhere and works without the internet.</li>
-          <li><b className="text-ink">Where it won't run.</b> Phones and tablets (browsers there don't take extensions), the browser's own pages like the new-tab page, and the Chrome Web Store.</li>
-          <li><b className="text-ink">Updating.</b> Download it again, replace the folder, then click ↻ on the extension's card in the extensions page.</li>
-        </ul>
+      <Section title="Questions">
+        <div className="mt-3 max-w-3xl divide-y divide-line border-y border-line">
+          {[
+            ['Why do I need Developer mode?', 'The extension isn’t in the Chrome Web Store yet. Loading it from a folder is the normal way to install an extension straight from a file.'],
+            ['What can it see?', 'Only the tab you switch it on in, and only while it’s on. It sends nothing anywhere and works without the internet.'],
+            ['Where won’t it run?', 'Phones and tablets, the browser’s own pages like the new-tab page, and the Chrome Web Store.'],
+            ['How do I update it?', 'Download it again, replace the folder, then click the reload arrow on its card in the extensions page.'],
+          ].map(([q, a]) => (
+            <details key={q} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-[16px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                {q}
+                <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-2 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              </summary>
+              <p className="pb-4 text-[15px] leading-relaxed text-ink-2">{a}</p>
+            </details>
+          ))}
+        </div>
       </Section>
     </div>
   )

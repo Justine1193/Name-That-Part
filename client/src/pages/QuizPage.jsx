@@ -28,55 +28,60 @@ function QuizMenu() {
   const { quiz } = useProgress()
   const [board, setBoard] = useState('slider')
 
-  const card = 'flex flex-col rounded-xl border-2 border-ink bg-surface p-5 transition-colors hover:bg-surface-2'
+  // One obvious start (the mixed quiz). Practising one layer is the second
+  // choice; one single component is tucked behind "more".
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-[40px] font-extrabold leading-none tracking-[-0.02em] text-ink">Quiz</h1>
-      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-2">
-        Questions are built from the boards: match terms to definitions, and spot the precise instruction. Missed one? Open its layer and hover to find it.
-      </p>
+      <p className="mt-3 text-[16px] leading-relaxed text-ink-2">10 quick questions on the words you’ve seen. Missed one? Open its layer and point at it.</p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <Link to="/quiz?mode=mixed" className={card}>
-          <span className="text-[20px] font-extrabold text-ink">Mixed quiz</span>
-          <span className="mt-1 text-[15px] text-ink-2">10 questions from every layer. A good place to start.</span>
-          {quiz.mixed && <span className="mt-4 font-mono text-[13px] text-ink-2">{scoreText(quiz.mixed)}</span>}
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border-2 border-ink bg-surface p-6">
+        <Link to="/quiz?mode=mixed" className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[16px] font-extrabold text-surface transition-colors hover:bg-accent hover:text-on-accent">
+          Start the quiz
         </Link>
-        <div className={card}>
-          <label htmlFor="quiz-board" className="text-[20px] font-extrabold text-ink">
-            One board
-          </label>
-          <span className="mt-1 text-[15px] text-ink-2">Every part of a single component.</span>
-          <div className="mt-4 flex gap-2">
-            <select
-              id="quiz-board"
-              value={board}
-              onChange={(e) => setBoard(e.target.value)}
-              className="h-11 min-w-0 flex-1 rounded-lg border-2 border-line-strong bg-surface px-2 text-[15px] text-ink focus:border-ink"
-            >
-              {boards.data?.map((b) => (
-                <option key={b.slug} value={b.slug}>
-                  {b.category.name} · {b.title}
-                </option>
-              ))}
-            </select>
-            <Link to={`/quiz?board=${board}`} className="grid place-items-center rounded-lg bg-ink px-5 text-[15px] font-extrabold text-surface hover:bg-ink-2">
-              Start
-            </Link>
-          </div>
-        </div>
+        <span className="text-[15px] text-ink-2">{quiz.mixed ? `Your ${scoreText(quiz.mixed)}` : 'Mixed questions from every layer'}</span>
       </div>
 
-      <h2 className="mt-10 text-[20px] font-extrabold text-ink">By layer</h2>
+      <h2 className="mt-10 text-[20px] font-extrabold text-ink">Or practise one layer</h2>
       {categories.error && <ErrorBlock error={categories.error} onRetry={categories.reload} />}
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {categories.data?.map((c) => (
-          <Link key={c.slug} to={`/quiz?category=${c.slug}`} className="rounded-xl border-2 border-ink bg-surface p-4 hover:bg-surface-2">
-            <p className="text-[16px] font-extrabold text-ink">{c.name}</p>
-            <p className="mt-1 text-[15px] text-ink-2">{scoreText(quiz[`category:${c.slug}`]) ?? `${c.boardCount} boards`}</p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {categories.data?.map((c) => {
+          const score = scoreText(quiz[`category:${c.slug}`])
+          return (
+            <li key={c.slug}>
+              <Link to={`/quiz?category=${c.slug}`} className="flex items-center justify-between gap-3 rounded-lg border-2 border-ink bg-surface px-4 py-3 transition-colors hover:bg-surface-2">
+                <span className="text-[16px] font-extrabold text-ink">{c.name}</span>
+                {score && <span className="text-[13px] text-ink-2">{score}</span>}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+
+      <details className="group mt-8 border-t border-line pt-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-md py-1 text-[15px] font-semibold text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+          Practise one component
+          <svg viewBox="0 0 16 16" className="size-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+        </summary>
+        <div className="mt-3 flex max-w-lg gap-2">
+          <label htmlFor="quiz-board" className="sr-only">Component</label>
+          <select
+            id="quiz-board"
+            value={board}
+            onChange={(e) => setBoard(e.target.value)}
+            className="h-11 min-w-0 flex-1 rounded-lg border-2 border-ink bg-surface px-2 text-[15px] text-ink"
+          >
+            {boards.data?.map((b) => (
+              <option key={b.slug} value={b.slug}>
+                {b.category.name}: {b.title}
+              </option>
+            ))}
+          </select>
+          <Link to={`/quiz?board=${board}`} className="grid place-items-center rounded-lg border-2 border-ink px-5 text-[15px] font-extrabold text-ink hover:bg-ink hover:text-surface">
+            Start
           </Link>
-        ))}
-      </div>
+        </div>
+      </details>
     </div>
   )
 }

@@ -379,10 +379,186 @@
   }
 
   // ── Putting it together ─────────────────────────────────────────────────────
+
+  // ── 4. Landing pages ───────────────────────────────────────────────────────
+  // Marketing pages are built from the same few sections: hero, logos,
+  // features, testimonial, pricing, FAQ, a last call to action, the footer.
+  // First find the band you are in and what kind it is, then give the generic
+  // name a more specific one from the Design line (V- codes).
+  const PRICES = /[$€£¥₱₹]\s?\d[\d,.]*\s*(\/|per\s)\s?(mo|month|yr|year|user|seat)/gi
+  const ONE_PRICE = /^[^a-z]{0,3}[$€£¥₱₹]\s?\d[\d,.]*(\s*\/\s*\w+)?$/i
+  const SOCIAL = /(twitter|x|facebook|instagram|linkedin|youtube|github|tiktok|discord|threads|mastodon)\.(com|gg|net)/i
+  const BAND = {
+    hero: ['hero section', 'the first section, with the page’s main heading'],
+    pricing: ['pricing table', 'prices per month or year'],
+    faq: ['FAQ section', 'a list of questions and answers'],
+    testimonial: ['testimonial', 'a customer quote'],
+    'social-proof': ['social proof row', 'a row of customer logos or ratings'],
+    'feature-grid': ['feature grid', 'repeated boxes, each with an icon and a heading'],
+    'final-cta': ['final call to action', 'an email signup near the end of the page'],
+    'site-footer': ['site footer', 'the <footer> at the bottom of the page'],
+  }
+  const kinds = new WeakMap() // band element → { kind, t }, so each band is read once a second
+
+  function isBand(e) {
+    if (['html', 'body', 'main', 'header', 'nav', 'form', 'ul', 'ol', 'li', 'a', 'button', 'p', 'h1', 'h2', 'h3', 'span', 'table'].includes(e.localName)) return false
+    const r = rect(e)
+    return r.width >= Math.min(innerWidth * 0.55, 860) && r.height >= 110
+  }
+  // Repeated boxes that each hold a small picture and a heading.
+  function featureCards(e) {
+    const byParent = new Map()
+    for (const h of [...e.querySelectorAll('h3, h4')].slice(0, 30)) {
+      let card = h
+      for (let i = 0; i < 4 && card.parentElement && card.parentElement !== e; i++) {
+        const p = card.parentElement
+        if (p.children.length >= 3 && card.querySelector('svg, img, i')) {
+          byParent.set(p, new Set([...(byParent.get(p) || []), card]))
+          break
+        }
+        card = p
+      }
+    }
+    for (const cards of byParent.values()) if (cards.size >= 3) return [...cards]
+    return []
+  }
+  function kindOf(e) {
+    const cached = kinds.get(e)
+    if (cached && performance.now() - cached.t < 1000) return cached.kind
+    const text = (e.textContent || '').slice(0, 5000)
+    const heads = [...e.querySelectorAll('h1, h2, h3')].slice(0, 12).map((h) => words(h).toLowerCase()).join(' | ')
+    const r = rect(e)
+    const top = r.top + scrollY
+    let kind = null
+    const h1 = e.querySelector('h1')
+    // A hero is short and sells: a big h1, a button, little text, and none of
+    // an app's furniture (tables, sidebars, tabs, multi-field forms).
+    const heroLike = h1 && fontSize(h1) >= 30 && top < innerHeight * 1.2 && r.height < innerHeight * 1.8 && text.replace(/\s+/g, ' ').length < 700 &&
+      !e.querySelector('table, aside, [role=tablist], [role=grid], input:not([type=email]):not([type=search]):not([type=hidden]), select, textarea') &&
+      [...e.querySelectorAll('a, button')].some((b) => looksLikeButton(b) || outlined(b))
+    if ((text.match(PRICES) || []).length >= 2 || (/\b(pricing|plans?)\b/.test(heads) && /[$€£₱]\s?\d/.test(text))) kind = 'pricing'
+    else if (heroLike) kind = 'hero'
+    else if (e.querySelectorAll('details').length >= 3 || /\bfaqs?\b|frequently asked|questions/.test(heads)) kind = 'faq'
+    else if (e.querySelector('blockquote') || /\b(testimonials?|reviews?)\b/i.test(cls(e)) || /customers say|people say|loved by|testimonials/.test(heads)) kind = 'testimonial'
+    else if (/trusted by|used by|loved by|backed by|teams at|companies/i.test(text.slice(0, 400)) && e.querySelectorAll('img, svg').length >= 4 && r.height < 460) kind = 'social-proof'
+    else if (featureCards(e).length >= 3) kind = 'feature-grid'
+    else if (e.querySelector('input[type=email]') && !e.querySelector('input[type=password]') && top > document.documentElement.scrollHeight * 0.45) kind = 'final-cta'
+    kinds.set(e, { kind, t: performance.now() })
+    return kind
+  }
+  function bandOf(start) {
+    for (let e = start, i = 0; e && e.nodeType === 1 && i < 16; e = parentOf(e), i++) {
+      if ((e.localName === 'footer' || roleOf(e) === 'contentinfo') && rect(e).width >= innerWidth * 0.6) return { band: e, kind: 'site-footer' }
+      if (isBand(e)) {
+        const kind = kindOf(e)
+        if (kind) return { band: e, kind }
+      }
+    }
+    return null
+  }
+  const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) // a comes before b
+  function fontSize(e) { return parseFloat(css(e).fontSize) || 16 }
+  // A link drawn as a button: filled, or outlined with padding (a ghost button).
+  function outlined(e) {
+    const st = css(e)
+    return parseFloat(st.borderTopWidth) >= 1 && parseFloat(st.paddingLeft) >= 8 && rect(e).height >= 28 && rect(e).height <= 72 && words(e).length <= 40
+  }
+  const buttonish = (found) => /^(button|button:label|button:icon|navbar:cta)$/.test(found.id) || (found.id === 'g:link' && (looksLikeButton(found.el) || outlined(found.el)))
+
+  // Only generic names are swapped; a checkbox stays a checkbox.
+  const GENERIC = /^(g:.*|button|button:label|button:icon|accordion:header|accordion:panel|text-input:field|text-input:label|navbar|sidebar:badge)$/
+  function landing(found, start) {
+    if (!found || !GENERIC.test(found.id)) return null
+    const where = bandOf(start)
+    if (!where) return null
+    const { band: B, kind } = where
+    const el = found.el
+    const say = (id, target, why) => ({ id, el: target, clue: `${why} It sits in what looks like the ${BAND[kind][0]} (${BAND[kind][1]}).`, sure: false })
+    // The whole section's name only replaces names that describe an area,
+    // never a plain link or paragraph that simply sits inside it.
+    const areaName = /^(g:(section|container|main|footer|header|hero|page|card)|navbar)$/.test(found.id)
+    const whole = (id, why) => (areaName ? say(id, B, why) : null)
+    const pressable = buttonish(found) && (up(start, (x) => x.localName === 'button' || x.localName === 'a' || roleOf(x) === 'button', 4) || el)
+    const own = words(el)
+
+    if (kind === 'hero') {
+      const h1 = B.querySelector('h1')
+      const heading = up(start, (x) => x.localName === 'h1', 3)
+      if (heading) return say('hero:headline', heading, 'It is the <h1>, the biggest text on the page.')
+      if (pressable) return filled(pressable) ? say('hero:primary_cta', pressable, 'It is the filled button in the hero.') : say('hero:secondary_cta', pressable, 'It is the quieter button next to the main one.')
+      if (/^g:(image|card|video)$/.test(found.id) && rect(el).width * rect(el).height > rect(B).width * rect(B).height * 0.08) return say('hero:hero_image', el, 'It is the big picture in the hero.')
+      if (h1 && own && own.length <= 40 && before(el, h1) && !el.contains(h1)) return say('hero:eyebrow', el, 'It is the short label above the main heading.')
+      if (h1 && /^g:(paragraph|text)$/.test(found.id) && before(h1, el)) {
+        if (fontSize(el) <= 14) return say('hero:microcopy', el, 'It is the small reassuring text near the buttons.')
+        return say('hero:subheadline', el, 'It is the text right under the main heading.')
+      }
+      return whole('hero', 'It is the first big section of the page.')
+    }
+    if (kind === 'pricing') {
+      const toggle = up(start, (x) => /monthly/i.test(words(x)) && /yearly|annual/i.test(words(x)) && words(x).length < 60, 4)
+      if (toggle) return say('pricing:billing_toggle', toggle, 'It switches between monthly and yearly prices.')
+      const plan = up(start, (x) => x !== B && /[$€£¥₱₹]\s?\d/.test(x.textContent) && rect(x).width < rect(B).width * 0.6 && rect(x).height > 140 && !!x.querySelector('a, button'), 8)
+      if (ONE_PRICE.test(own) || (own.length <= 24 && /[$€£¥₱₹]\s?\d/.test(own) && fontSize(el) >= 20)) return say('pricing:price', el, 'It is a price, shown big.')
+      if (pressable && plan) return say('pricing:plan_cta', pressable, 'It is the button that starts this plan.')
+      const list = up(start, (x) => x.localName === 'ul' || x.localName === 'ol', 3)
+      if (list && plan) return say('pricing:feature_list', list, 'It lists what this plan includes.')
+      if (plan) return /popular|recommended|best value|most chosen/i.test(plan.textContent) ? say('pricing:featured_plan', plan, 'This plan is marked as the one to pick.') : say('pricing:plan_card', plan, 'It is one plan: a name, a price, what it includes and a button.')
+      return whole('pricing', 'It compares plans side by side.')
+    }
+    if (kind === 'faq') {
+      if (/^accordion:header$/.test(found.id) || up(start, (x) => x.localName === 'summary' || x.localName === 'dt', 3) || (found.id === 'g:heading' && el.localName !== 'h2')) return say('faq:question', up(start, (x) => x.localName === 'summary' || x.localName === 'dt', 3) || el, 'It is one of the questions.')
+      if (/^(accordion:panel|g:paragraph|g:text)$/.test(found.id)) return say('faq:answer', el, 'It is the answer to a question.')
+      return whole('faq', 'It answers common questions.')
+    }
+    if (kind === 'testimonial') {
+      const quote = up(start, (x) => x.localName === 'blockquote' || (x.localName === 'p' && /^[“"]/.test(words(x))), 3)
+      if (quote) return say('testimonial:quote', quote, 'It is the customer’s words.')
+      if (found.id === 'g:avatar' || (found.id === 'g:image' && rect(el).width <= 96)) return say('testimonial:author_photo', el, 'It is the small photo of the person quoted.')
+      const cite = up(start, (x) => x.localName === 'cite' || x.localName === 'figcaption', 3)
+      if (cite || (/^g:(text|paragraph)$/.test(found.id) && own.length < 60)) return say('testimonial:attribution', cite || el, 'It says who said it.')
+      return whole('testimonial', 'It shows what a customer said.')
+    }
+    if (kind === 'social-proof') {
+      if (/★|\b\d(\.\d)?\s*(\/\s*5|out of 5)|\bstars?\b|reviews/i.test(own) && own.length < 80) return say('social-proof:rating', el, 'It is a star rating.')
+      if (/^[\d.,]+\s?[%+kKmMx×]?\+?$/.test(own) && fontSize(el) >= 22) return say('social-proof:stat', up(el, (x) => x.parentElement && words(x.parentElement).length < 80, 2) || el, 'It is a big number that proves a result.')
+      if (/^g:(image|icon|link|list|list_item)$/.test(found.id)) return say('social-proof:logo_cloud', up(start, (x) => x.querySelectorAll('img, svg').length >= 4, 5) || el, 'It is a row of customer logos.')
+      return whole('social-proof', 'It shows who already uses the product.')
+    }
+    if (kind === 'feature-grid') {
+      const cards = featureCards(B)
+      const card = cards.find((c) => c.contains(start))
+      if (card) {
+        const icon = up(start, (x) => x === card ? false : x.localName === 'svg' || x.localName === 'img' || x.localName === 'i', 4)
+        if (icon && rect(icon).width <= 64) return say('feature-grid:feature_icon', icon, 'It is the small picture at the top of a feature.')
+        if (start !== card && /^g:(heading|paragraph|text)$/.test(found.id)) return say('feature-grid:benefit', el, 'It is the text that says what you get.')
+        return say('feature-grid:feature_card', card, 'It is one box that presents one feature.')
+      }
+      if (found.id === 'g:heading' || /^g:(paragraph|text)$/.test(found.id)) return say('feature-grid:section_title', el, 'It is the heading that opens the features.')
+      return whole('feature-grid', 'It shows what the product does.')
+    }
+    if (kind === 'final-cta') {
+      const form = up(start, (x) => x.localName === 'form', 4) || (found.id === 'text-input:field' && el)
+      if (form) return say('final-cta:email_capture', up(start, (x) => x.localName === 'form', 4) || el, 'It is a one-field signup form.')
+      if (found.id === 'g:heading') return say('final-cta:closing_headline', el, 'It is the last headline before the footer.')
+      return whole('final-cta', 'It is one more invitation to sign up.')
+    }
+    if (kind === 'site-footer') {
+      const link = up(start, (x) => x.localName === 'a', 3)
+      if (link && (SOCIAL.test(link.href) || (!words(link) && link.querySelector('svg, img')))) {
+        return say('site-footer:social_links', up(link, (x) => x !== link && x.querySelectorAll('a').length >= 2 && x.querySelectorAll('a').length <= 8, 3) || link, 'It links to the company’s social media.')
+      }
+      if (/©|copyright|all rights reserved/i.test(own) || /©|copyright/i.test(words(up(el, (x) => x !== el, 1) || el).slice(0, 200))) return say('site-footer:legal', el, 'It is the small print at the very bottom.')
+      const column = up(start, (x) => (x.localName === 'ul' || x.localName === 'nav' || x.localName === 'div') && x.querySelectorAll('a').length >= 3 && rect(x).width < rect(B).width * 0.5, 4)
+      if (column) return say('site-footer:link_columns', column, 'It is a group of footer links under one heading.')
+      return whole('site-footer', 'It is the bottom of the page.')
+    }
+    return null
+  }
+
   // ── The piece's own label: "Home", "Search Acme", "Desk lamp" ─────────────
   // Big areas (a card, a dialog) use their heading. Fields use their label or
   // placeholder, never what was typed (it could be a password).
-  const AREAS = /^(navbar|pagination|radio-buttons|sidebar:sidebar|modal:dialog|modal:overlay|toast:toast|carousel:viewport|carousel:slide|tabs:panel|tabs:tab_list|tabs:indicator|dropdown:menu|accordion:panel|skeleton-loader:skeleton|g:(paragraph|page|main|section|container|table|table_row|list|code|footer|header|form|hero|card|iframe|video|divider|breadcrumb|spinner|progress|alert|text))$/
+  const AREAS = /^(hero|pricing|faq|testimonial|social-proof|feature-grid|final-cta|site-footer|pricing:plan_card|pricing:featured_plan|feature-grid:feature_card|social-proof:logo_cloud|site-footer:link_columns|final-cta:email_capture|navbar|pagination|radio-buttons|sidebar:sidebar|modal:dialog|modal:overlay|toast:toast|carousel:viewport|carousel:slide|tabs:panel|tabs:tab_list|tabs:indicator|dropdown:menu|accordion:panel|skeleton-loader:skeleton|g:(paragraph|page|main|section|container|table|table_row|list|code|footer|header|form|hero|card|iframe|video|divider|breadcrumb|spinner|progress|alert|text))$/
   const short = (text) => {
     const t = (text || '').replace(/\s+/g, ' ').trim()
     return t.length > 28 ? `${t.slice(0, 26).trimEnd()}…` : t
@@ -408,6 +584,11 @@
   globalThis.NTP_trail = function trail(el, terms) {
     const names = []
     for (let e = parentOf(el); e && e.nodeType === 1; e = parentOf(e)) {
+      const kind = (e.localName === 'footer' && 'site-footer') || (isBand(e) && kindOf(e))
+      if (kind && terms[kind]) {
+        if (names[0] !== terms[kind].term) names.unshift(terms[kind].term)
+        continue
+      }
       const r = region(e)
       if (!r || r.el !== e || r.id === 'g:page' || r.id === 'g:container') continue
       const name = terms[r.id] && terms[r.id].term
@@ -417,7 +598,14 @@
   }
 
   globalThis.NTP_guess = function guess(target, terms) {
-    const found = guessRaw(target, terms)
+    let found = guessRaw(target, terms)
+    // On landing pages, a more specific Design name can replace a generic one.
+    if (found && !found.labelled) {
+      let start = target
+      for (let s = target; s && s.namespaceURI === 'http://www.w3.org/2000/svg'; s = parentOf(s)) if (s.localName === 'svg') start = s
+      const better = landing(found, start)
+      if (better && better.el && terms[better.id]) found = better
+    }
     if (found && found.el) found.subject = subjectOf(found.el, found.id)
     return found
   }
@@ -434,7 +622,7 @@
       const part = attr(labelled, 'data-part')
       const owner = part ? up(labelled, (e) => e.hasAttribute('data-board')) : labelled
       const id = owner && (part ? `${attr(owner, 'data-board')}:${part}` : attr(owner, 'data-board'))
-      if (id && terms[id]) return hit(id, labelled, `It carries a Name That Part label: ${part ? `data-part="${part}"` : `data-board="${id}"`}.`)
+      if (id && terms[id]) return { ...hit(id, labelled, `It carries a Name That Part label: ${part ? `data-part="${part}"` : `data-board="${id}"`}.`), labelled: true }
     }
     if (isBadge(start) && !up(start, (e) => e.localName === 'button', 3)) return badge(start)
     // A thin coloured bar under the current link or tab is its active indicator.
