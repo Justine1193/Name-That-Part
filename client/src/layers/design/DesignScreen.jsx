@@ -5,7 +5,8 @@
 // either view.
 import { useState } from 'react'
 import LandingPage from './LandingPage.jsx'
-import MotionScreen from '../motion/MotionScreen.jsx'
+import MotionScreen, { MOTION_BOARDS } from '../motion/MotionScreen.jsx'
+import { useGoTo } from '../../components/inspector/index.js'
 
 const VIEWS = [
   { id: 'page', label: 'The page', intro: 'Sections and layout of a landing page: hero, pricing, spacing, the fold.', icon: 'M2 2.5h12v11H2zM2 6h12M5 9h6M5 11h4' },
@@ -14,6 +15,7 @@ const VIEWS = [
 
 export default function DesignScreen() {
   const [view, setView] = useState('page')
+  useGoTo((board) => setView(MOTION_BOARDS.includes(board) ? 'motion' : 'page'))
   return (
     <div>
       <div role="tablist" aria-label="Design views" className="mb-5 grid overflow-hidden rounded-xl border-2 border-ink sm:grid-cols-2">
@@ -30,7 +32,7 @@ export default function DesignScreen() {
               onClick={() => setView(v.id)}
               className={`flex items-start gap-3 px-5 py-4 text-left transition-colors ${i > 0 ? 'border-t-2 border-ink sm:border-l-2 sm:border-t-0' : ''} ${on ? 'bg-ink text-surface' : 'bg-surface text-ink hover:bg-surface-2'}`}
             >
-              <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-accent-soft' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-surface' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={v.icon} />
               </svg>
               <span>

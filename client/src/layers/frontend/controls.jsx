@@ -7,6 +7,7 @@
 // The keys match server/seed-data/ui.js.
 // ─────────────────────────────────────────────────────────────────────────────
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
+import { useGoTo, useSpot } from '../../components/inspector/index.js'
 
 const Check = ({ className = 'size-3' }) => (
   <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
@@ -23,7 +24,8 @@ function useKeyboardFocus() {
 // ── Button ───────────────────────────────────────────────────────────────────
 // The main button, with every part named (padding, corner radius, icon...).
 export function PrimaryButton({ children, onClick, loading, icon = 'plus' }) {
-  const [focus, focusProps] = useKeyboardFocus()
+  const [hasFocus, focusProps] = useKeyboardFocus()
+  const focus = useSpot('button:focus_ring') || hasFocus
   return (
     <span data-board="button" className="relative inline-flex">
       <button
@@ -72,8 +74,10 @@ export const SearchInput = forwardRef(function SearchInput(
   ref,
 ) {
   const id = useId()
-  const [focused, setFocused] = useState(false)
-  const errorText = validate ? validate(value) : value.trim().length === 1 ? 'Type at least 2 letters.' : null
+  const [hasFocus, setFocused] = useState(false)
+  const focused = useSpot('text-input:focus_ring') || hasFocus
+  const showError = useSpot('text-input:error_message')
+  const errorText = validate ? validate(value) : value.trim().length === 1 || showError ? 'Type at least 2 letters.' : null
   const error = Boolean(errorText)
   return (
     <div data-board="text-input">
@@ -127,6 +131,10 @@ export function Dropdown({ label, options, value, onChange, placeholder }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const root = useRef(null)
+
+  useGoTo((board, part) => {
+    if (board === 'dropdown' && ['menu', 'option', 'selected'].includes(part)) setOpen(true)
+  })
 
   // Click outside closes the menu.
   useEffect(() => {
@@ -202,7 +210,8 @@ export function PriceSlider({ value, onChange, max = 200, step = 1, label = 'Max
   const labelId = useId()
   const track = useRef(null)
   const [dragging, setDragging] = useState(false)
-  const [focus, focusProps] = useKeyboardFocus()
+  const [hasFocus, focusProps] = useKeyboardFocus()
+  const focus = useSpot('slider:focus_ring') || hasFocus
   const pct = (value / max) * 100
   const clamp = (n) => Math.min(max, Math.max(0, Math.round(n / step) * step))
 
@@ -406,7 +415,8 @@ export function Toggle({ label, hint, on, onChange }) {
 // ── Tooltip ──────────────────────────────────────────────────────────────────
 export function HelpTooltip({ text, shortcut }) {
   const id = useId()
-  const [open, setOpen] = useState(false)
+  const [hovered, setOpen] = useState(false)
+  const open = useSpot('tooltip:bubble', 'tooltip:arrow', 'tooltip:shortcut') || hovered
   const timer = useRef()
   useEffect(() => () => clearTimeout(timer.current), [])
   const show = () => {

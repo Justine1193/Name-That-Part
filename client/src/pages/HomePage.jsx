@@ -7,6 +7,9 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { api } from '../api.js'
 import { useApi } from '../lib/useApi.js'
 import { LAYERS } from '../layers/layers.js'
+import { useProgress } from '../lib/progress.js'
+import { useTitle } from '../lib/hooks.js'
+import { openFindWord } from '../components/layout/FindWord.jsx'
 import ExtensionDemo from '../components/ExtensionDemo.jsx'
 
 const FRONTEND = '#e3412b'
@@ -124,7 +127,14 @@ function Demo() {
 // to where the app runs. Each stop opens its layer.
 function Route() {
   const categories = useApi((opts) => api.categories(opts), ['categories'])
-  const count = Object.fromEntries((categories.data ?? []).map((c) => [c.slug, c.boardCount]))
+  const { found } = useProgress()
+  // "12 of 87 names found" once you have started a layer, else its size
+  const note = Object.fromEntries(
+    (categories.data ?? []).map((c) => {
+      const mine = Math.min(found[c.slug]?.length ?? 0, c.partCount ?? 0)
+      return [c.slug, mine ? `${mine} of ${c.partCount} names found` : c.partCount ? `${c.partCount} names` : '']
+    }),
+  )
   return (
     <ol className="relative mx-auto mt-6 max-w-[760px]">
       {LAYERS.map((l, i) => (
@@ -138,7 +148,7 @@ function Route() {
             <span className="min-w-0 flex-1">
               <span className="flex flex-wrap items-baseline gap-x-3">
                 <span className="text-[24px] font-extrabold leading-tight text-ink">{l.title}</span>
-                {count[l.category] && <span className="text-[13px] font-semibold text-mute">{count[l.category]} components</span>}
+                {note[l.category] && <span className="text-[13px] font-semibold text-mute">{note[l.category]}</span>}
               </span>
               <span className="mt-0.5 block text-[16px] text-ink-2">{BLURB[l.route]}</span>
             </span>
@@ -153,6 +163,7 @@ function Route() {
 }
 
 export default function HomePage() {
+  useTitle()
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-20 pt-12 sm:px-6 lg:pt-16">
       <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)]">
@@ -172,6 +183,10 @@ export default function HomePage() {
               Or choose where to start
             </a>
           </div>
+          <button type="button" onClick={openFindWord} className="mt-8 flex h-12 w-full max-w-[30rem] items-center gap-3 rounded-lg border-2 border-line-strong bg-surface px-3.5 text-left text-[16px] text-mute transition-colors hover:border-ink">
+            <svg viewBox="0 0 16 16" className="size-[18px] shrink-0 text-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></svg>
+            <span className="min-w-0 flex-1 truncate">What’s it called? Try “three lines menu”</span>
+          </button>
           <p className="mt-6 text-[15px] text-mute">Free. No account. Made for beginners.</p>
           <Link to="/extension" className="group mt-5 inline-flex items-center gap-3 rounded-full border-2 border-line-strong bg-surface py-1.5 pl-1.5 pr-4 text-[15px] text-ink-2 transition-colors hover:border-ink hover:text-ink">
             <span className="grid size-7 place-items-center rounded-full bg-ink">
@@ -210,10 +225,11 @@ export default function HomePage() {
       <section className="mx-auto mt-20 flex max-w-[760px] flex-col items-start gap-4 rounded-xl border-2 border-ink bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-[20px] font-extrabold text-ink">Already know the basics?</h2>
-          <p className="mt-1 text-[15px] text-ink-2">Test yourself with 10 quick questions.</p>
+          <p className="mt-1 text-[15px] text-ink-2">Answer 10 questions, or find the parts on a live screen.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link to="/quiz" className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-ink px-5 text-[15px] font-extrabold text-surface hover:bg-ink-2">Take the quiz</Link>
+          <Link to="/learn/frontend?play" className="inline-flex h-10 items-center whitespace-nowrap rounded-full border-2 border-ink px-5 text-[15px] font-extrabold text-ink hover:bg-ink hover:text-surface">Play “Find it”</Link>
         </div>
       </section>
     </div>

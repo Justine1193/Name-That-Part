@@ -7,6 +7,7 @@
 //   Layout guides     shows the invisible structure in the line's colour
 // ─────────────────────────────────────────────────────────────────────────────
 import { useRef, useState } from 'react'
+import { useGoTo } from '../../components/inspector/index.js'
 import { Faq, FeatureGrid, FinalCta, Hero, Pricing, SiteFooter, SocialProof, Testimonial } from './sections.jsx'
 
 function Switch({ on, onChange, label }) {
@@ -29,6 +30,11 @@ function Switch({ on, onChange, label }) {
 export default function LandingPage() {
   const [device, setDevice] = useState('desktop')
   const [guides, setGuides] = useState(false)
+  // The container, grid and sections are invisible until the guides are on.
+  useGoTo((board) => {
+    setDevice('desktop')
+    if (board === 'page-layout') setGuides(true)
+  })
   const frameRef = useRef(null)
   const emailRef = useRef(null)
 

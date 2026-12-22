@@ -21,7 +21,14 @@ screen to the database behind it. Each layer of an app is **one live screen**:
 shows its name. The panel next to it explains it in plain English, gives a
 ready-to-copy **"Tell your agent"** instruction, and a **vague vs precise**
 example. "Show all names" labels every part of the component you are on.
-There is also a Quiz. No accounts: quiz scores stay in your browser.
+
+**Find a word.** Press **/** (or the button at the top) and type a name, or
+describe it: "three lines menu" finds *Hamburger menu*. Choosing a result opens
+its live screen, opens whatever it needs (a menu, the modal) and points at it.
+
+**Find it.** The other way round: you get a name and click the right piece.
+There is also a Quiz. Each layer's line fills up as you find its names. No
+accounts: scores and found names stay in your browser.
 
 **Browser extension.** The same hover signs work on any website: see
 [extension/README.md](extension/README.md) to install it in Chrome or Edge.
@@ -156,8 +163,9 @@ them. The **seed** script (`server/prisma/seed.js`) reads the content in
 | Endpoint | Returns |
 | --- | --- |
 | `GET /api/health` | `{ status, database, dbLatencyMs }`, 503 if the database is down |
-| `GET /api/categories` | The 5 categories with board counts |
+| `GET /api/categories` | The 6 categories with board and part counts |
 | `GET /api/categories/:slug` | One whole layer: the category with all its boards, parts, variants and flows |
+| `GET /api/terms` | Every name and its meaning, for the search box |
 | `GET /api/boards?search=&category=` | Board list (search matches titles, descriptions and part terms) |
 | `GET /api/boards/:slug` | One board with its parts, variants and flows; 404 if unknown |
 | `GET /api/quiz?board=slug` | Quiz questions generated from parts (also `?category=ui`, `&limit=1–30`) |
@@ -194,7 +202,8 @@ client/src/
                                content (carousel, products, accordion), overlays (modal, toast)
   layers/SystemScreen.jsx      API/Backend/Database/Hosting: one live panel per board
   examples/renderers/          ApiPanel, FlowDiagram, TableQuery (draw panels from data)
-  components/inspector/        Inspector.jsx (the hover engine) + DetailsPanel.jsx
+  components/inspector/        Inspector.jsx (the hover engine) + DetailsPanel.jsx + GamePanel.jsx ("Find it")
+  components/layout/FindWord.jsx   the search box; lib/search.js finds and ranks the words
   pages/QuizPage.jsx           quizzes built by the API from the parts table
 ```
 
@@ -211,6 +220,14 @@ client/src/
 4. An orange outline + name tag is drawn on top, and `DetailsPanel` shows the
    definition, the copy-ready instruction and vague vs precise. Press **P** to
    pin it. Keyboard users get the same by tabbing to a control.
+
+5. **Links to one part**: `/learn/frontend?at=slider.thumb` opens a layer and
+   points at that part ("Copy link" on the card makes one). `goTo()` in
+   `Inspector.jsx` asks the screen to open the right place (`useGoTo`), waits
+   until the part is visible, then scrolls to it. `?play` starts "Find it".
+
+**A search that should have worked?** Add the plain words people use to
+`ALIASES` in `client/src/lib/search.js`.
 
 **Accessibility and motion.** Every control is a real HTML control (buttons,
 inputs, role="slider", role="switch", tabs with arrow keys, dialog with Escape).

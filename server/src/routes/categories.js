@@ -1,4 +1,4 @@
-// /api/categories — the five categories, each with how many boards it has.
+// /api/categories — the six categories, each with how many boards and parts it has.
 import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../db.js'
@@ -10,12 +10,16 @@ export const categoriesRouter = Router()
 categoriesRouter.get('/', async (req, res) => {
   const categories = await prisma.category.findMany({
     orderBy: { sortOrder: 'asc' },
-    include: { _count: { select: { boards: true } } }, // SQL COUNT(*) of related boards
+    include: { boards: { select: { _count: { select: { parts: true } } } } }, // SQL COUNT(*) of each board's parts
   })
 
   res.set('Cache-Control', 'public, max-age=60')
   res.json({
-    data: categories.map(({ _count, ...c }) => ({ ...c, boardCount: _count.boards })),
+    data: categories.map(({ boards, ...c }) => ({
+      ...c,
+      boardCount: boards.length,
+      partCount: boards.reduce((sum, b) => sum + b._count.parts, 0),
+    })),
   })
 })
 

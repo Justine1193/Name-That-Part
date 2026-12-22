@@ -6,7 +6,8 @@
 // Each panel is drawn by a generic renderer from the board's `example` data,
 // so a new board added in server/seed-data/ shows up here with no code.
 // ─────────────────────────────────────────────────────────────────────────────
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { isShown, useGoTo } from '../components/inspector/index.js'
 import Stage from '../components/board/Stage.jsx'
 import OneAtATime from '../components/layout/OneAtATime.jsx'
 import ApiPanel from '../examples/renderers/ApiPanel.jsx'
@@ -19,10 +20,25 @@ function SystemPanel({ board, featured }) {
   const Renderer = RENDERERS[board.boardType]
   const [variant, setVariant] = useState(board.variants[0]?.stateKey)
   const [width, height] = board.example?.size ?? [760, 400]
+  const ref = useRef(null)
+
+  // Some parts only exist in one scenario ("Rollback" needs a failed deploy).
+  // When one is asked for, try the scenarios in turn until it shows up.
+  useGoTo((slug, part) => {
+    if (slug !== board.slug || !part) return
+    let i = 0
+    let timer = setTimeout(function look() {
+      const found = [...(ref.current?.querySelectorAll(`[data-part="${part}"]`) ?? [])].some(isShown)
+      if (found || i >= board.variants.length) return
+      setVariant(board.variants[i++].stateKey)
+      timer = setTimeout(look, 250)
+    }, 250)
+    return () => clearTimeout(timer)
+  })
   if (!Renderer) return null
 
   return (
-    <section aria-labelledby={`h-${board.slug}`} className={`rounded-xl bg-surface p-4 sm:p-6 ${featured ? 'border-[3px] border-accent' : 'border-2 border-ink'}`}>
+    <section ref={ref} aria-labelledby={`h-${board.slug}`} className={`rounded-xl bg-surface p-4 sm:p-6 ${featured ? 'border-[3px] border-accent' : 'border-2 border-ink'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-xl">
           {featured && <p className="mb-2 inline-block rounded-[4px] bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-accent">Start here</p>}
@@ -87,6 +103,10 @@ function GroupedScreen({ boards, groups }) {
   ]
   const [tab, setTab] = useState(tabs[0].id)
   const current = tabs.find((t) => t.id === tab)
+  useGoTo((board) => {
+    const owner = tabs.find((t) => t.boards.includes(board))
+    if (owner) setTab(owner.id)
+  })
   return (
     <div className="grid gap-5">
       <div role="tablist" aria-label="Kinds of database" className={`grid overflow-hidden rounded-xl border-2 border-ink ${tabs.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
@@ -104,7 +124,7 @@ function GroupedScreen({ boards, groups }) {
               onClick={() => setTab(t.id)}
               className={`flex items-start gap-3 px-5 py-4 text-left transition-colors ${i > 0 ? 'border-t-2 border-ink md:border-l-2 md:border-t-0' : ''} ${on ? 'bg-ink text-surface' : 'bg-surface text-ink hover:bg-surface-2'}`}
             >
-              <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-accent-soft' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 16 16" className={`mt-1 size-5 shrink-0 ${on ? 'text-surface' : 'text-ink-2'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d={ICONS[t.icon]} />
               </svg>
               <span>

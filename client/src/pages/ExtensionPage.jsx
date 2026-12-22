@@ -4,6 +4,7 @@
 import { useEffect } from 'react'
 import CopyButton from '../components/board/CopyButton.jsx'
 import Sep from '../components/layout/Sep.jsx'
+import { useTitle } from '../lib/hooks.js'
 import { LAYERS, applyLineColors } from '../layers/layers.js'
 import manifest from '../../../extension/manifest.json'
 import ExtensionDemo from '../components/ExtensionDemo.jsx'
@@ -68,6 +69,7 @@ function Section({ title, children }) {
 }
 
 export default function ExtensionPage() {
+  useTitle('Browser extension')
   // The extension's signs are red, so this page wears the Frontend line.
   useEffect(() => applyLineColors(LAYERS.find((l) => l.route === 'frontend')), [])
 

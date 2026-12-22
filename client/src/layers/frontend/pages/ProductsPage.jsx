@@ -1,6 +1,7 @@
 // Products: the catalogue, with filters, tabs, a skeleton while loading,
 // pagination, a featured carousel and the help accordion.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useGoTo, useSpot } from '../../../components/inspector/index.js'
 import { CATEGORIES } from '../data.js'
 import { CheckboxGroup, Dropdown, HelpTooltip, PlainButton, PriceSlider, PrimaryButton, RadioGroup, SearchInput, Toggle } from '../controls.jsx'
 import { Pagination, Tabs } from '../navigation.jsx'
@@ -22,9 +23,17 @@ export default function ProductsPage({ products, onAddProduct, onAddToCart, show
   const [filters, setFilters] = useState(START_FILTERS)
   const [compact, setCompact] = useState(false)
   const [pageNo, setPageNo] = useState(1)
-  const [loading, setLoading] = useState(true)
+  const [fetching, setLoading] = useState(true)
+  // keep the skeleton on screen while someone looks up one of its parts
+  const showSkeleton = useSpot('skeleton-loader', 'skeleton-loader:skeleton', 'skeleton-loader:avatar_placeholder', 'skeleton-loader:text_lines', 'skeleton-loader:shimmer')
+  const loading = fetching || showSkeleton
   const searchRef = useRef(null)
   const set = (key) => (value) => setFilters((f) => ({ ...f, [key]: value }))
+
+  // The "selected option" only exists once something is chosen.
+  useGoTo((board, part) => {
+    if (board === 'dropdown' && part === 'selected') set('category')('All categories')
+  })
 
   // Pretend to load from a server: show the skeleton loader for a moment.
   const load = useCallback((ms = 1200) => {

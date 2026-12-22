@@ -5,6 +5,7 @@
 // Previous / Next under the item walk on in order. ← → keys work in the bar.
 //   items: [{ id, label, render: () => <… /> }]
 import { useEffect, useId, useRef, useState } from 'react'
+import { useGoTo } from '../inspector/index.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -39,6 +40,12 @@ export default function OneAtATime({ items, label }) {
   const listId = useId()
   const at = Math.min(index, items.length - 1)
   const item = items[at]
+
+  // Asked to show a part (search, link): switch to the item it belongs to.
+  useGoTo((board) => {
+    const i = items.findIndex((it) => it.id === board)
+    if (i >= 0) setIndex(i)
+  })
 
   // Close the menu on a click outside it or on Escape.
   useEffect(() => {

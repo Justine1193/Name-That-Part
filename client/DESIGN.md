@@ -336,6 +336,15 @@ Every named part, when pointed at or tabbed to, gets a 3px solid outline in the 
 ### Station Board (signature)
 The sticky right column, never empty: each layer arrives on its seeded first stop. Its head is a Navy Ink plate with the term at 30px / 800, the stop code in a line-coloured mono chip at the right, a "Part of the …" subtitle at 15px in Board Subtitle (or "A whole component · N parts"), and an 8px current-line base rule. When the term changes its letters flip down into place one after another like a departure board (GSAP rotationX -90 to 0, 0.32s, 14ms stagger). The body holds the definition (16px), a "Tell your agent" box on the Agent Card wash with a Copy pill, Vague / Precise rows tagged with 11px uppercase badges in Stop Red and Go Green on 10% tints, and the component's stops as chips. A footer strip on Inset carries the Show all names and Pin toggles.
 
+### Progress Line
+The 6px rule under a layer's header is a full-width track in Field Edge at 60%. It fills with the current line colour as names are found, with a 16px stop at the end of the fill. The count and the "Find it" button sit at the right above it.
+
+### Find a Word
+A native dialog: Panel White, 2px navy frame, 12px corners, navy backdrop at 45%. Each result carries its layer's letter in a 28px ring in that line's colour. This is the one place besides the line map and the start page where several line colours appear, because the results span the whole line.
+
+### Find It Card
+Takes the station board's place while playing: same navy head and accent base rule, one 6px bar per round, the wanted name at 30px. The part under the pointer keeps its outline but loses its sign.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -200,3 +200,10 @@ unread count. It already exists as a part of the sidebar board; for something ne
 - [ ] Hovering each part shows its name (try every "Try:" scenario)
 - [ ] The tooltip text reads well out loud to a beginner
 - [ ] For a Frontend board: `npm run ext:build`, then reload the extension
+
+## Make sure the search can show it
+
+The search and shared links find a new part by themselves when it is on the
+screen or in one of the board's scenarios. If a Frontend part only appears
+after opening something (like a menu), open it in a `useGoTo(...)` call: see
+`FrontendApp.jsx` for examples. Then try `/learn/<layer>?at=<board>.<part_key>`.

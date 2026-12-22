@@ -626,6 +626,8 @@ const SECTIONS = [
   ['ambient-effects', 'Cursor & background', AmbientEffects],
 ]
 
+export const MOTION_BOARDS = SECTIONS.map(([slug]) => slug)
+
 // One group at a time: the names on top pick a group, Previous / Next walk
 // through them, so the view stays about one screen tall.
 export default function MotionScreen() {

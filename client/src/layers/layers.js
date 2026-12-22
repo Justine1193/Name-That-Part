@@ -26,6 +26,9 @@ export const LAYER_GROUPS = {
 // Each layer's first stop: named on arrival, so the board is never empty.
 export const START_STOP = { design: 'hero:headline', ui: 'button:label', api: 'api-request-response:status_code', backend: 'auth-flow:middleware', database: 'sql-vs-nosql:sql_database', hosting: 'deployment-pipeline:ci_cd' }
 
+// The address of one part: /learn/frontend?at=slider.thumb
+export const termLink = (layer, id) => `/learn/${layer?.route ?? 'frontend'}?at=${id.replace(':', '.')}`
+
 // Make a line the current one: every "accent" colour follows it.
 export function applyLineColors(layer) {
   if (typeof document === 'undefined' || !layer) return

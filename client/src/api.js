@@ -44,6 +44,8 @@ export const api = {
   categories: (opts) => request('/api/categories', opts),
   // one whole layer: the category with all its boards and their parts
   layer: (slug, opts) => request(`/api/categories/${encodeURIComponent(slug)}`, opts),
+  // every name on the site, for the search: boards with their parts
+  terms: (opts) => request('/api/terms', opts),
   boards: ({ search, category } = {}, opts) => request(`/api/boards${query({ search, category })}`, opts),
   board: (slug, opts) => request(`/api/boards/${encodeURIComponent(slug)}`, opts),
   quiz: ({ board, category, limit } = {}, opts) => request(`/api/quiz${query({ board, category, limit })}`, opts),

@@ -4,13 +4,16 @@
 //   /quiz
 //   /extension       download the browser extension
 import { Route, Routes, useLocation } from 'react-router'
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import Layout from './components/layout/Layout.jsx'
-import LayerPage from './pages/LayerPage.jsx'
-import QuizPage from './pages/QuizPage.jsx'
 import HomePage from './pages/HomePage.jsx'
-import ExtensionPage from './pages/ExtensionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+
+// "lazy" pages are downloaded only when someone opens them, so the first page
+// loads faster. Layout.jsx shows a loading block in the meantime.
+const LayerPage = lazy(() => import('./pages/LayerPage.jsx'))
+const QuizPage = lazy(() => import('./pages/QuizPage.jsx'))
+const ExtensionPage = lazy(() => import('./pages/ExtensionPage.jsx'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()

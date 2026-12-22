@@ -4,11 +4,13 @@
 // where it runs (Hosting). The ring marks "you are here"; when you change
 // layer, GSAP slides it along the line to the new stop.
 // ─────────────────────────────────────────────────────────────────────────────
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import gsap from 'gsap'
 import { LAYERS, applyLineColors } from '../../layers/layers.js'
 import Sep from './Sep.jsx'
+import FindWord from './FindWord.jsx'
+import { LoadingBlock } from './States.jsx'
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -67,7 +69,7 @@ function LineMap({ current }) {
         {LAYERS.map((l) => {
           const here = current?.route === l.route
           return (
-            <li key={l.route} className="relative flex flex-1 justify-center">
+            <li key={l.route} className="relative flex min-w-0 flex-1 justify-center">
               <NavLink
                 to={`/learn/${l.route}`}
                 aria-current={here ? 'page' : undefined}
@@ -79,7 +81,7 @@ function LineMap({ current }) {
                   }}
                   className="relative z-10 mt-[5px] size-6 rounded-full border-[5px] border-ink bg-surface transition-transform duration-150 group-hover:scale-110"
                 />
-                <span className={`whitespace-nowrap text-[15px] leading-none ${here ? 'block font-extrabold text-ink' : 'hidden font-semibold text-mute group-hover:text-ink sm:block'}`}>
+                <span className={`whitespace-nowrap text-[15px] leading-none ${here ? '-mx-10 block font-extrabold text-ink sm:mx-0' : 'hidden font-semibold text-mute group-hover:text-ink sm:block'}`}>
                   {l.short ?? l.title}
                 </span>
               </NavLink>
@@ -186,12 +188,13 @@ export default function Layout() {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b-2 border-ink bg-surface">
-        <div className="mx-auto flex h-[84px] max-w-[1700px] items-center gap-6 px-4 sm:gap-10 sm:px-6">
+        <div className="mx-auto flex h-[84px] max-w-[1700px] items-center gap-2.5 px-3 sm:gap-5 sm:px-6 lg:gap-7">
           <Link to="/" className="mark-link flex shrink-0 items-center gap-2.5 rounded-md text-ink" aria-label="Name That Part, home">
             <Mark />
-            <span className="hidden text-[20px] font-extrabold tracking-[-0.01em] lg:inline">Name That Part</span>
+            <span className="hidden text-[20px] font-extrabold tracking-[-0.01em] xl:inline">Name That Part</span>
           </Link>
           <LineMap current={current} />
+          <FindWord />
           <NavLink
             to="/extension"
             className={({ isActive }) =>
@@ -206,7 +209,7 @@ export default function Layout() {
           <NavLink
             to="/quiz"
             className={({ isActive }) =>
-              `shrink-0 rounded-full border-2 border-ink px-4 py-1.5 text-[15px] font-extrabold transition-colors ${isActive ? 'bg-ink text-surface' : 'text-ink hover:bg-ink hover:text-surface'}`
+              `shrink-0 rounded-full border-2 border-ink px-2.5 py-1.5 text-[13px] sm:px-4 sm:text-[15px] font-extrabold transition-colors ${isActive ? 'bg-ink text-surface' : 'text-ink hover:bg-ink hover:text-surface'}`
             }
           >
             Quiz
@@ -215,7 +218,15 @@ export default function Layout() {
       </header>
 
       <main id="main" className="flex-1">
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-[1700px] px-4 py-8 sm:px-6">
+              <LoadingBlock height="h-[60vh]" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
       <SiteFooter roomForBar={!!current} />
     </div>

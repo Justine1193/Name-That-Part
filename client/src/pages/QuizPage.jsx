@@ -10,11 +10,14 @@ import { api } from '../api.js'
 import { useApi } from '../lib/useApi.js'
 import { progress, useProgress } from '../lib/progress.js'
 import CopyButton from '../components/board/CopyButton.jsx'
-import { LAYERS } from '../layers/layers.js'
+import { LAYERS, termLink } from '../layers/layers.js'
 
-// Where a quiz question's part lives: /learn/<layer>
-const layerLink = (board) => `/learn/${LAYERS.find((l) => l.category === board.category)?.route ?? 'frontend'}`
 import { ErrorBlock, LoadingBlock } from '../components/layout/States.jsx'
+import { useTitle } from '../lib/hooks.js'
+
+// Where a question's part lives. The link opens the layer and points at it.
+const layerOf = (category) => LAYERS.find((l) => l.category === category)
+const partLink = (q) => termLink(layerOf(q.board.category), `${q.board.slug}:${q.partKey}`)
 
 const KIND_LABEL = { term: 'Name the term', definition: 'What does it mean?', precise: 'Vague or precise?' }
 
@@ -27,13 +30,14 @@ function QuizMenu() {
   const boards = useApi((opts) => api.boards({}, opts), ['boards', '', ''])
   const { quiz } = useProgress()
   const [board, setBoard] = useState('slider')
+  useTitle('Quiz')
 
   // One obvious start (the mixed quiz). Practising one layer is the second
   // choice; one single component is tucked behind "more".
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-[40px] font-extrabold leading-none tracking-[-0.02em] text-ink">Quiz</h1>
-      <p className="mt-3 text-[16px] leading-relaxed text-ink-2">10 quick questions on the words you’ve seen. Missed one? Open its layer and point at it.</p>
+      <p className="mt-3 text-[16px] leading-relaxed text-ink-2">10 quick questions on the words you’ve seen. Missed one? Its link points at it on the live screen.</p>
 
       <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border-2 border-ink bg-surface p-6">
         <Link to="/quiz?mode=mixed" className="inline-flex h-12 items-center rounded-full bg-ink px-6 text-[16px] font-extrabold text-surface transition-colors hover:bg-accent hover:text-on-accent">
@@ -41,6 +45,22 @@ function QuizMenu() {
         </Link>
         <span className="text-[15px] text-ink-2">{quiz.mixed ? `Your ${scoreText(quiz.mixed)}` : 'Mixed questions from every layer'}</span>
       </div>
+
+      <h2 className="mt-10 text-[20px] font-extrabold text-ink">Or find the parts on a live screen</h2>
+      <p className="mt-1 text-[15px] text-ink-2">The names are hidden. You get a name, and you click the piece it belongs to.</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {LAYERS.map((l) => {
+          const s = quiz[`find:${l.route}`]
+          return (
+            <li key={l.route}>
+              <Link to={`/learn/${l.route}?play`} className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-ink bg-surface px-4 text-[15px] font-extrabold text-ink transition-colors hover:bg-ink hover:text-surface">
+                {l.short ?? l.title}
+                {s && <span className="text-[13px] font-semibold opacity-75">{scoreText(s)}</span>}
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
 
       <h2 className="mt-10 text-[20px] font-extrabold text-ink">Or practise one layer</h2>
       {categories.error && <ErrorBlock error={categories.error} onRetry={categories.reload} />}
@@ -153,8 +173,8 @@ function Question({ q, index, total, onAnswer }) {
             <CopyButton text={q.tellYourAgent} className="shrink-0 border-2 border-ink bg-surface text-ink hover:bg-ink hover:text-surface" />
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
-            <Link to={layerLink(q.board)} className="text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-accent-soft">
-              See it in the app
+            <Link to={partLink(q)} target="_blank" className="text-[15px] font-semibold text-ink underline underline-offset-4 hover:text-accent-soft">
+              See it on the screen <span className="sr-only">(opens in a new tab, so your quiz stays here)</span>
             </Link>
             <button type="button" autoFocus onClick={() => onAnswer(correct)} className="rounded-lg bg-ink px-5 py-2.5 text-[15px] font-extrabold text-surface hover:bg-ink-2">
               {index + 1 === total ? 'See results' : 'Next question'}
@@ -176,17 +196,23 @@ function QuizRun({ board, category, mode }) {
   useEffect(() => {
     setIndex(0)
     setResults([])
+    setAgain(null)
   }, [data])
 
-  const questions = data?.questions ?? []
+  // "Practise the ones you missed" replaces the questions with just those.
+  const [again, setAgain] = useState(null)
+  const questions = again ?? data?.questions ?? []
   const done = questions.length > 0 && index >= questions.length
   const score = results.filter(Boolean).length
 
   useEffect(() => {
-    if (done) progress.saveQuiz(id, score, questions.length)
+    if (done && !again) progress.saveQuiz(id, score, questions.length)
   }, [done]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const title = data?.board?.title ? `${data.board.title} quiz` : category ? `${category === 'ui' ? 'Frontend' : category.charAt(0).toUpperCase() + category.slice(1)} quiz` : 'Mixed quiz'
+  const title = data?.board?.title ? `${data.board.title} quiz` : category ? `${layerOf(category)?.title ?? 'Layer'} quiz` : 'Mixed quiz'
+
+  const missed = questions.filter((q, i) => results[i] === false)
+  useTitle(title)
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -215,7 +241,7 @@ function QuizRun({ board, category, mode }) {
             <p className="mt-2 font-mono text-[40px] font-medium leading-none text-ink">
               {score} <span className="text-mute">/ {questions.length}</span>
             </p>
-            <p className="mt-2 text-ink-2">{score === questions.length ? 'Perfect. You know these parts by name.' : score >= questions.length * 0.7 ? 'Nice work. Review the ones you missed below.' : 'Good start. The boards below will help.'}</p>
+            <p className="mt-2 text-ink-2">{score === questions.length ? 'Perfect. You know these parts by name.' : score >= questions.length * 0.7 ? 'Nice work. Review the ones you missed below.' : 'Good start. Look at the ones you missed below.'}</p>
             <ul className="mt-6 divide-y divide-line border-y border-line">
               {questions.map((q, i) => (
                 <li key={q.id + i} className="flex items-center justify-between gap-3 py-2.5 text-[15px]">
@@ -225,16 +251,29 @@ function QuizRun({ board, category, mode }) {
                         {results[i] ? <path d="M3 8.5l3 3 7-7" /> : <path d="M4 4l8 8M12 4l-8 8" />}
                       </svg>
                     </span>
-                    <span className="text-ink">{q.term}</span>
+                    <span className="text-ink">{q.term} <span className="text-mute">({q.board.title})</span></span>
                   </span>
-                  <Link to={layerLink(q.board)} className="text-[15px] font-semibold text-ink-2 hover:text-ink">
-                    {q.board.title} →
+                  <Link to={partLink(q)} className="shrink-0 text-[15px] font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+                    See it<span className="sr-only">: {q.term}</span>
                   </Link>
                 </li>
               ))}
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" onClick={() => setRound((r) => r + 1)} className="rounded-lg bg-ink px-5 py-2.5 font-extrabold text-surface hover:bg-ink-2">
+              {missed.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAgain(missed)
+                    setIndex(0)
+                    setResults([])
+                  }}
+                  className="rounded-lg bg-ink px-5 py-2.5 font-extrabold text-surface hover:bg-ink-2"
+                >
+                  Practise the {missed.length === 1 ? 'one' : missed.length} you missed
+                </button>
+              )}
+              <button type="button" onClick={() => setRound((r) => r + 1)} className={`rounded-lg border-2 border-ink px-5 py-2 font-extrabold ${missed.length ? 'text-ink hover:bg-surface-2' : 'bg-ink text-surface hover:bg-ink-2'}`}>
                 New questions
               </button>
               <Link to="/quiz" className="rounded-lg border-2 border-ink px-5 py-2.5 font-extrabold text-ink hover:bg-surface-2">

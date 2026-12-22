@@ -22,9 +22,11 @@ The learner does not read a glossary: they use a real, working app (a shop admin
 
 - Five layers, one screen each: Frontend, API, Backend, Database, Hosting & Tools, at `/learn/<layer>`.
 - Hover (mouse), Tab (keyboard) or tap (phone) names a part; a details panel explains it; P pins it.
+- Find a word (`/`): search by name or plain description, then see it pointed at on its live screen.
+- Find it: a game on the live screen with the names hidden. Each layer's line fills as names are found.
 - A quiz built from the same terms.
 - Content is in clear, simple English. The site owner communicates in Tagalog/Taglish; the product copy stays English.
-- No accounts; quiz scores live in localStorage.
+- No accounts; quiz scores and found names live in localStorage.
 
 ## Capabilities and Constraints
 

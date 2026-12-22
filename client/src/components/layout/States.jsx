@@ -2,7 +2,7 @@
 export function LoadingBlock({ label = 'Loading…', height = 'h-64' }) {
   return (
     <div className={`blueprint relative grid ${height} place-items-center overflow-hidden rounded-xl border border-line`} role="status">
-      <div className="shimmer absolute inset-0" aria-hidden="true" />
+      <div className="sweep absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-transparent via-white to-transparent" aria-hidden="true" />
       <p className="font-mono text-[13px] text-mute">{label}</p>
     </div>
   )

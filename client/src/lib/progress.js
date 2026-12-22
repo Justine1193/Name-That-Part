@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// progress.js — bookmarks, learned boards and quiz scores, saved in the
+// progress.js — the names you found and your quiz scores, saved in the
 // browser with localStorage. No account needed; it stays on this device.
 //
 // useProgress() lets any component read progress and re-render when it
@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'name-that-part:progress:v1'
-const EMPTY = { bookmarks: [], learned: [], visited: [], quiz: {} }
+const EMPTY = { bookmarks: [], learned: [], visited: [], quiz: {}, found: {} }
 
 function read() {
   try {
@@ -60,7 +60,13 @@ export const progress = {
     if (current.visited.includes(slug)) return
     write({ ...current, visited: [...current.visited, slug] })
   },
-  // id is a board slug, "category:ui" or "mixed"
+  // A name you pointed at (or found in the game): addFound('ui', 'slider:thumb')
+  addFound: (category, id) => {
+    const list = current.found[category] ?? []
+    if (list.includes(id)) return
+    write({ ...current, found: { ...current.found, [category]: [...list, id] } })
+  },
+  // id is a board slug, "category:ui", "mixed" or "find:frontend" (the game)
   saveQuiz: (id, score, total) => {
     const before = current.quiz[id]
     const best = before && before.best / before.total >= score / total ? before : { best: score, total }

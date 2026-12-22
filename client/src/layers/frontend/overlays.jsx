@@ -86,7 +86,7 @@ export function AddProductModal({ open, onClose, onSave }) {
     if (valid) onSave({ name: name.trim(), price: Math.round(Number(price)), category })
   }
 
-  const field = 'h-10 rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-mute focus:border-ink focus:outline-none'
+  const field = 'h-10 w-full min-w-0 rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-mute focus:border-ink focus:outline-none'
   return (
     <Dialog
       open={open}
@@ -106,16 +106,16 @@ export function AddProductModal({ open, onClose, onSave }) {
       }
     >
       <div className="grid gap-3">
-        <label data-board="text-input" className="grid gap-1 text-[13px] text-ink-2">
+        <label data-board="text-input" className="grid min-w-0 gap-1 text-[13px] text-ink-2">
           Name
           <input ref={nameRef} value={name} onChange={(e) => setName(e.target.value)} placeholder="Bamboo pen holder" className={field} />
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label data-board="text-input" className="grid gap-1 text-[13px] text-ink-2">
+          <label data-board="text-input" className="grid min-w-0 gap-1 text-[13px] text-ink-2">
             Price ($)
             <input type="number" min="1" value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} font-mono`} />
           </label>
-          <label data-board="dropdown" className="grid gap-1 text-[13px] text-ink-2">
+          <label data-board="dropdown" className="grid min-w-0 gap-1 text-[13px] text-ink-2">
             Category
             <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${field} px-2`}>
               {CATEGORIES.map((c) => (
@@ -130,7 +130,8 @@ export function AddProductModal({ open, onClose, onSave }) {
 }
 
 // ── Toast ────────────────────────────────────────────────────────────────────
-// toast = { id, kind: 'success' | 'info', message, undo?: () => void }
+// toast = { id, kind: 'success' | 'info', message, undo?: () => void, hold? }
+// hold: stay until dismissed (used when someone asked to see the toast)
 const DURATION = 4000
 
 export function Toast({ toast, onDismiss }) {
@@ -145,7 +146,7 @@ export function Toast({ toast, onDismiss }) {
       shownId.current = toast.id // a new toast: full time again
       remaining.current = DURATION
     }
-    if (paused) return
+    if (paused || toast.hold) return
     const startedAt = performance.now()
     const id = setTimeout(onDismiss, remaining.current)
     return () => {
@@ -200,7 +201,7 @@ export function Toast({ toast, onDismiss }) {
               <div
                 key={toast.id}
                 className={`h-full ${toast.kind === 'success' ? 'bg-ok' : 'bg-shop'}`}
-                style={{ animation: `toast-timer ${DURATION}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' }}
+                style={{ animation: `toast-timer ${DURATION}ms linear forwards`, animationPlayState: paused || toast.hold ? 'paused' : 'running' }}
               />
             </div>
           </motion.div>

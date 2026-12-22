@@ -17,6 +17,7 @@ import path from 'node:path'
 import { boardsRouter } from './routes/boards.js'
 import { categoriesRouter } from './routes/categories.js'
 import { quizRouter } from './routes/quiz.js'
+import { termsRouter } from './routes/terms.js'
 import { healthRouter } from './routes/health.js'
 import { HttpError, errorHandler, notFound } from './lib/errors.js'
 
@@ -78,6 +79,7 @@ export function createApp() {
   app.use('/api/categories', categoriesRouter)
   app.use('/api/boards', boardsRouter)
   app.use('/api/quiz', quizRouter)
+  app.use('/api/terms', termsRouter)
   app.use('/api', notFound)
 
   // 7. In production, also serve the built React app (client/dist).

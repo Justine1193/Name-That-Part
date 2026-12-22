@@ -10,6 +10,8 @@ import gsap from 'gsap'
 import CopyButton from '../board/CopyButton.jsx'
 import { useInspector } from './Inspector.jsx'
 import Sep from '../layout/Sep.jsx'
+import GamePanel from './GamePanel.jsx'
+import { termLink } from '../../layers/layers.js'
 
 // The name, one span per letter, so the letters can flip in one after another.
 function FlapName({ text, className }) {
@@ -73,11 +75,12 @@ function Board({ info, pinned }) {
 
 // What a beginner needs first: what it is and what to say. Everything else
 // (examples, the other parts) waits behind a "show more" row.
-function Body({ info, onPick, showAll, setShowAll }) {
+function Body({ info, onPick, showAll, setShowAll, missing }) {
   const { board, part } = info
   return (
     <div className="px-6 py-5">
       <p className="text-[16px] leading-relaxed text-ink">{part ? part.definition : board.description}</p>
+      {missing && <p className="mt-3 rounded-lg bg-surface-2 px-3 py-2 text-[15px] leading-relaxed text-ink-2">This part is not on the screen right now. Some parts only show on a bigger screen.</p>}
 
       {part && (
         <div className="mt-5 rounded-lg bg-card px-4 pb-3.5 pt-2.5">
@@ -133,13 +136,48 @@ function Body({ info, onPick, showAll, setShowAll }) {
   )
 }
 
+// Under the card: keep it open while you move away, or copy a link that opens
+// this exact part for someone else.
+function Tools({ info, pinned, setPinned, layer }) {
+  const quiet = 'border-2 border-ink/25 bg-surface text-ink hover:border-ink'
+  return (
+    <div className="flex items-center justify-between gap-2 border-t border-line bg-surface-2 px-6 py-2.5">
+      <button
+        type="button"
+        aria-pressed={!!pinned}
+        aria-keyshortcuts="P"
+        onClick={() => setPinned(pinned ? null : info.id)}
+        className={`inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-[13px] font-bold transition-colors ${pinned ? 'border-2 border-ink bg-ink text-surface' : quiet}`}
+      >
+        {pinned ? 'Pinned' : 'Keep this card'}
+        <kbd className={`hidden rounded border px-1 font-mono text-[11px] font-medium xl:inline ${pinned ? 'border-white/40' : 'border-line-strong'}`}>P</kbd>
+      </button>
+      <CopyButton text={window.location.origin + termLink(layer, info.id)} label="Copy link" className={quiet} />
+    </div>
+  )
+}
+
 export default function DetailsPanel() {
-  const { current, terms, pinned, setPinned, showAll, setShowAll, reveal } = useInspector()
+  const { current, terms, pinned, setPinned, showAll, setShowAll, goTo, missing, layer, game } = useInspector()
   const [open, setOpen] = useState(false) // small screens: expanded or not
   const info = current && terms[current.id]
   const pick = (id) => {
-    reveal(id)
-    setPinned(id)
+    setOpen(false) // small screens: make room to see it
+    goTo(id)
+  }
+  const isMissing = !!info && missing === info.id
+
+  if (game) {
+    return (
+      <>
+        <aside className="sticky top-[104px] hidden max-h-[calc(100dvh-120px)] overflow-y-auto rounded-xl border-2 border-ink bg-surface xl:block" aria-live="polite">
+          <GamePanel />
+        </aside>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-surface xl:hidden" aria-live="polite">
+          <GamePanel compact />
+        </div>
+      </>
+    )
   }
 
   const empty = (
@@ -162,17 +200,13 @@ export default function DetailsPanel() {
           {info ? (
             <>
               <Board info={info} pinned={!!pinned} />
-              <Body info={info} onPick={pick} showAll={showAll} setShowAll={setShowAll} />
+              <Body info={info} onPick={pick} showAll={showAll} setShowAll={setShowAll} missing={isMissing} />
             </>
           ) : (
             empty
           )}
         </div>
-        {info && (
-          <p className="border-t border-line bg-surface-2 px-6 py-2.5 text-[13px] text-ink-2">
-            {pinned ? <>Pinned. Press <kbd className="rounded border border-line-strong bg-surface px-1 font-mono text-[11px]">P</kbd> to let it follow the pointer again.</> : <>Press <kbd className="rounded border border-line-strong bg-surface px-1 font-mono text-[11px]">P</kbd> to keep this card while you move away.</>}
-          </p>
-        )}
+        {info && <Tools info={info} pinned={pinned} setPinned={setPinned} layer={layer} />}
       </aside>
 
       {/* Small screens: a bar at the bottom that can expand */}
@@ -193,7 +227,8 @@ export default function DetailsPanel() {
         </div>
         {open && info && (
           <div className="max-h-[55vh] overflow-y-auto">
-            <Body info={info} onPick={pick} showAll={showAll} setShowAll={setShowAll} />
+            <Body info={info} onPick={pick} showAll={showAll} setShowAll={setShowAll} missing={isMissing} />
+            <Tools info={info} pinned={pinned} setPinned={setPinned} layer={layer} />
           </div>
         )}
       </div>

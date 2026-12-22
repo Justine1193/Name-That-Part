@@ -24,6 +24,13 @@ export function useDebounced(value, ms = 250) {
   return debounced
 }
 
+// The text on the browser tab: "Quiz | Name That Part".
+export function useTitle(title) {
+  useEffect(() => {
+    document.title = title ? `${title} | Name That Part` : 'Name That Part: learn what every part of an app is called'
+  }, [title])
+}
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text)

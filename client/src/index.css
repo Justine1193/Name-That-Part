@@ -103,6 +103,13 @@ a {
   to { width: 0%; }
 }
 
+/* The search dialog: the page behind it goes navy. */
+.find-word::backdrop { background: rgb(20 33 61 / 0.45); }
+
+/* The "Find it" game: everything on the screen is a possible answer. */
+.finding,
+.finding * { cursor: crosshair !important; }
+
 /* Respect people who asked their system for less motion. */
 @media (prefers-reduced-motion: reduce) {
   .sweep { animation: none !important; }

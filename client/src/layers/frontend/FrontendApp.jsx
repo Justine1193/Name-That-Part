@@ -10,6 +10,7 @@
 // This file keeps the data the pages share (products, orders, the toast).
 // ─────────────────────────────────────────────────────────────────────────────
 import { useCallback, useRef, useState } from 'react'
+import { useGoTo } from '../../components/inspector/index.js'
 import { CUSTOMERS, ORDERS, PRODUCTS } from './data.js'
 import { Navbar, Sidebar } from './navigation.jsx'
 import { AddProductModal, Toast } from './overlays.jsx'
@@ -38,6 +39,16 @@ export default function FrontendApp() {
     const top = frameRef.current?.getBoundingClientRect().top ?? 0
     if (top < 0) frameRef.current.scrollIntoView({ block: 'start' })
   }
+
+  // Someone asked to see a part (search or link). Everything is on Products;
+  // a few parts need something opened first.
+  useGoTo((board, part) => {
+    setPage('Products')
+    setDevice(board === 'navbar' && part === 'hamburger' ? 'phone' : 'desktop')
+    setModalOpen(board === 'modal')
+    if (board === 'pagination') setProductsKey((k) => k + 1) // clear filters that could hide it
+    if (board === 'toast') showToast({ kind: 'success', message: 'Desk lamp added.', undo: () => {}, hold: true })
+  })
 
   function saveProduct(data) {
     const product = { id: Date.now(), ...data, inStock: true, onSale: false, freeShipping: false, status: 'active', popularity: 100, createdAt: 999, hue: '#0e5c66' }
